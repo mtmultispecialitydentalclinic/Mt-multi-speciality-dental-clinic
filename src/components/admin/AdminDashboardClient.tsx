@@ -219,6 +219,11 @@ export function AdminDashboardClient({
       specialization: editingDoctor.specialization,
       bio: editingDoctor.bio || null,
       experience_years: Number(editingDoctor.experience_years || 0),
+      education: editingDoctor.education || null,
+      expertise: editingDoctor.expertise || null,
+      certifications: (editingDoctor.certifications || []).filter((c) => c.prefix || c.description),
+      service_ids: editingDoctor.service_ids || [],
+      linkedin_url: editingDoctor.linkedin_url || null,
       image_url: editingDoctor.image_url || null,
       image_public_id: editingDoctor.image_public_id || null,
       available_days: editingDoctor.available_days || null,
@@ -999,14 +1004,167 @@ export function AdminDashboardClient({
                       }
                       className="px-4 py-2.5 rounded-xl border border-[#E5E8EC] text-sm"
                     />
+                    <input
+                      placeholder="Education (e.g. DMD, Columbia University)"
+                      value={editingDoctor.education || ""}
+                      onChange={(e) =>
+                        setEditingDoctor({ ...editingDoctor, education: e.target.value })
+                      }
+                      className="px-4 py-2.5 rounded-xl border border-[#E5E8EC] text-sm"
+                    />
+                    <input
+                      placeholder="LinkedIn URL (optional)"
+                      value={editingDoctor.linkedin_url || ""}
+                      onChange={(e) =>
+                        setEditingDoctor({ ...editingDoctor, linkedin_url: e.target.value })
+                      }
+                      className="px-4 py-2.5 rounded-xl border border-[#E5E8EC] text-sm"
+                    />
+                    <input
+                      placeholder="Expertise (e.g. Guided implant surgery, immediate-load protocols)"
+                      value={editingDoctor.expertise || ""}
+                      onChange={(e) =>
+                        setEditingDoctor({ ...editingDoctor, expertise: e.target.value })
+                      }
+                      className="sm:col-span-2 px-4 py-2.5 rounded-xl border border-[#E5E8EC] text-sm"
+                    />
                   </div>
                   <textarea
-                    rows={3}
-                    placeholder="Short biography..."
+                    rows={4}
+                    placeholder="Simple doctor description / background..."
                     value={editingDoctor.bio || ""}
                     onChange={(e) => setEditingDoctor({ ...editingDoctor, bio: e.target.value })}
                     className="w-full px-4 py-2.5 rounded-xl border border-[#E5E8EC] text-sm"
                   />
+
+                  {/* Offered Services Dropdown Selector */}
+                  <div className="rounded-2xl bg-[#F5F6F7] border border-[#E5E8EC] p-4 space-y-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <span className="text-xs font-bold uppercase tracking-wider text-[#5C6670]">
+                        Offered Services (select from existing treatments)
+                      </span>
+                      <select
+                        value=""
+                        onChange={(e) => {
+                          const id = e.target.value;
+                          if (!id) return;
+                          const current = editingDoctor.service_ids || [];
+                          if (!current.includes(id)) {
+                            setEditingDoctor({
+                              ...editingDoctor,
+                              service_ids: [...current, id],
+                            });
+                          }
+                        }}
+                        className="px-3 py-2 rounded-xl border border-[#E5E8EC] bg-white text-sm"
+                      >
+                        <option value="">+ Add a service...</option>
+                        {treatments
+                          .filter((t) => !(editingDoctor.service_ids || []).includes(t.id))
+                          .map((t) => (
+                            <option key={t.id} value={t.id}>
+                              {t.name}
+                            </option>
+                          ))}
+                      </select>
+                    </div>
+                    {(editingDoctor.service_ids || []).length > 0 && (
+                      <div className="flex flex-wrap gap-2">
+                        {(editingDoctor.service_ids || []).map((sid) => {
+                          const tr = treatments.find((t) => t.id === sid);
+                          if (!tr) return null;
+                          return (
+                            <span
+                              key={sid}
+                              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-[#E5E8EC] text-xs font-semibold text-[#181C12]"
+                            >
+                              {tr.name}
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setEditingDoctor({
+                                    ...editingDoctor,
+                                    service_ids: (editingDoctor.service_ids || []).filter(
+                                      (id) => id !== sid
+                                    ),
+                                  })
+                                }
+                                className="text-red-500 hover:text-red-700 font-bold"
+                                aria-label={`Remove ${tr.name}`}
+                              >
+                                ×
+                              </button>
+                            </span>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Certifications */}
+                  <div className="rounded-2xl bg-[#F5F6F7] border border-[#E5E8EC] p-4 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold uppercase tracking-wider text-[#5C6670]">
+                        Certifications (optional)
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setEditingDoctor({
+                            ...editingDoctor,
+                            certifications: [
+                              ...(editingDoctor.certifications || []),
+                              { prefix: "", description: "" },
+                            ],
+                          })
+                        }
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#C7EF54] text-[#181C12] text-xs font-semibold"
+                      >
+                        <Plus className="w-3.5 h-3.5" /> Add Certification
+                      </button>
+                    </div>
+                    {(editingDoctor.certifications || []).map((cert, idx) => (
+                      <div
+                        key={idx}
+                        className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center bg-white p-3 rounded-xl border border-[#E5E8EC]"
+                      >
+                        <input
+                          placeholder="Prefix (e.g. MDS / Diplomate)"
+                          value={cert.prefix}
+                          onChange={(e) => {
+                            const next = [...(editingDoctor.certifications || [])];
+                            next[idx] = { ...next[idx], prefix: e.target.value };
+                            setEditingDoctor({ ...editingDoctor, certifications: next });
+                          }}
+                          className="sm:col-span-4 px-3 py-2 rounded-lg border border-[#E5E8EC] text-xs font-semibold"
+                        />
+                        <input
+                          placeholder="Institution / Board description"
+                          value={cert.description}
+                          onChange={(e) => {
+                            const next = [...(editingDoctor.certifications || [])];
+                            next[idx] = { ...next[idx], description: e.target.value };
+                            setEditingDoctor({ ...editingDoctor, certifications: next });
+                          }}
+                          className="sm:col-span-7 px-3 py-2 rounded-lg border border-[#E5E8EC] text-xs"
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setEditingDoctor({
+                              ...editingDoctor,
+                              certifications: (editingDoctor.certifications || []).filter(
+                                (_, i) => i !== idx
+                              ),
+                            })
+                          }
+                          className="sm:col-span-1 text-red-500 text-xs font-semibold hover:underline"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    ))}
+                  </div>
                   <CloudinaryUploadField
                     label="Doctor Profile Photo"
                     folder="doctors"
