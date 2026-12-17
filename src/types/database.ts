@@ -70,6 +70,11 @@ export interface Doctor {
   specialization: string;
   bio: string | null;
   experience_years: number;
+  education?: string | null;
+  expertise?: string | null;
+  certifications?: Array<{ prefix: string; description: string }>;
+  service_ids?: string[];
+  linkedin_url?: string | null;
   image_url: string | null;
   image_public_id: string | null;
   available_days: string | null;

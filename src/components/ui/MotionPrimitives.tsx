@@ -74,18 +74,8 @@ export function DentixButton({
         className={`absolute left-1/2 bottom-0 -translate-x-1/2 translate-y-1/2 w-[140%] aspect-square rounded-full scale-0 group-hover:scale-125 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${hoverFillClasses[variant]}`}
       />
 
-      {/* Dual-layer sliding label */}
-      <span className="relative z-10 overflow-hidden inline-flex flex-col h-[1.3em] leading-[1.3em]">
-        <span className="inline-block transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-full">
-          {children}
-        </span>
-        <span
-          aria-hidden="true"
-          className="inline-block transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-full"
-        >
-          {children}
-        </span>
-      </span>
+      {/* Button Label */}
+      <span className="relative z-10">{children}</span>
 
       {/* Animated Arrow / Custom Icon */}
       <span className="relative z-10 flex items-center justify-center w-5 h-5 overflow-hidden shrink-0">

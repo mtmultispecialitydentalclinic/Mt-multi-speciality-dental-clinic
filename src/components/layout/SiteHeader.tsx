@@ -56,10 +56,10 @@ export function SiteHeader({ settings, navigation }: SiteHeaderProps) {
           mobileOpen ? "bg-[#C7EF54] text-[#181C12]" : "bg-white text-[#181C12]"
         }`}
       >
-        <div className="h-[72px] pl-5 pr-5 flex items-center justify-between gap-4">
+        <div className="h-[72px] pl-5 pr-5 flex items-center justify-between gap-4 ">
           {/* Left: MT Dental Clinic Logo + Brand */}
           <Link href="/" className="flex items-center gap-2.5 shrink-0 group">
-            <div className="relative w-10 h-10 shrink-0 transition-transform duration-300 group-hover:scale-105">
+            <div className="relative w-11 h-11 p-1 rounded-xl bg-[#0e3e0e] border border-[#d1d5db] shrink-0 transition-transform duration-300 group-hover:scale-105">
               <img
                 src={settings.logo_url || "/images/mt-logo.png"}
                 alt={settings.clinic_name}

@@ -93,7 +93,7 @@ export function HomepageRenderer({
 
           return (
             <section key={section.id} className="pt-2">
-              <div className="relative rounded-[20px] sm:rounded-[24px] overflow-hidden aspect-[3/4] min-h-[500px] sm:aspect-auto sm:min-h-[590px] lg:min-h-[620px] flex flex-col justify-between bg-[#1e261f]">
+              <div className="relative w-full rounded-[20px] sm:rounded-[24px] overflow-hidden aspect-[3/4] sm:aspect-auto sm:min-h-[590px] lg:min-h-[620px] flex flex-col justify-between bg-[#1e261f]">
                 <picture className="contents">
                   {mobileHeroImg && (
                     <source media="(max-width: 639px)" srcSet={mobileHeroImg} />
@@ -588,36 +588,37 @@ export function HomepageRenderer({
 
                     return (
                       <StaggerCard key={doc.id} className="group space-y-4">
-                        <div className="rounded-[20px] overflow-hidden aspect-[3/4] bg-[#f5f5f5]">
-                          {doc.image_url ? (
-                            <img
-                              src={getOptimizedCloudinaryUrl(doc.image_url, { width: 800 })}
-                              alt={doc.name}
-                              className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
-                              loading="lazy"
-                            />
-                          ) : (
-                            <div className="w-full h-full flex items-center justify-center text-sm text-[#52525b]">
-                              No portrait uploaded
-                            </div>
-                          )}
-                        </div>
-
-                        <div className="flex items-center justify-between gap-3 px-1">
-                          <div>
-                            <h3 className="text-lg font-semibold text-[#111111]">{doc.name}</h3>
-                            <p className="text-xs sm:text-sm text-[#52525b]">
-                              {doc.specialization} · {doc.qualification}
-                            </p>
+                        <Link href={`/dentists/${doc.slug}`} className="block space-y-4">
+                          <div className="rounded-[20px] overflow-hidden aspect-[3/4] bg-[#f5f5f5]">
+                            {doc.image_url ? (
+                              <img
+                                src={getOptimizedCloudinaryUrl(doc.image_url, { width: 800 })}
+                                alt={doc.name}
+                                className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
+                                loading="lazy"
+                              />
+                            ) : (
+                              <div className="w-full h-full flex items-center justify-center text-sm text-[#52525b]">
+                                No portrait uploaded
+                              </div>
+                            )}
                           </div>
-                          <Link
-                            href={`/book?doctor=${doc.id}`}
-                            aria-label={`Book with ${doc.name}`}
-                            className="w-10 h-10 rounded-full border border-[#e5e7eb] flex items-center justify-center text-[#111111] hover:bg-[#5b7a12] hover:text-white hover:border-[#5b7a12] transition-colors shrink-0"
-                          >
-                            <ArrowUpRight className="w-4 h-4" />
-                          </Link>
-                        </div>
+
+                          <div className="flex items-center justify-between gap-3 px-1">
+                            <div>
+                              <h3 className="text-lg font-semibold text-[#111111]">{doc.name}</h3>
+                              <p className="text-xs sm:text-sm text-[#52525b]">
+                                {doc.specialization} · {doc.qualification}
+                              </p>
+                            </div>
+                            <span
+                              aria-hidden="true"
+                              className="w-10 h-10 rounded-full border border-[#e5e7eb] flex items-center justify-center text-[#111111] group-hover:bg-[#C7EF54] group-hover:border-[#C7EF54] transition-colors shrink-0"
+                            >
+                              <ArrowUpRight className="w-4 h-4" />
+                            </span>
+                          </div>
+                        </Link>
 
                         {docWaUrl && (
                           <a
