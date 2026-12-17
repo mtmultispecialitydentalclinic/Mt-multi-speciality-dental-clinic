@@ -1,0 +1,136 @@
+import React, { Suspense } from "react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { getPublicSiteData } from "@/lib/queries";
+import { PublicShell } from "@/components/layout/PublicShell";
+import { StaggerCard, StaggerContainer } from "@/components/ui/MotionPrimitives";
+import { getOptimizedCloudinaryUrl } from "@/lib/cloudinary-url";
+import { buildWhatsAppClickToChatUrl, renderWhatsAppTemplate } from "@/lib/whatsapp";
+import { ArrowUpRight, MessageCircle } from "lucide-react";
+
+export const metadata: Metadata = {
+  title: "Dentists",
+  description: "Meet our dental specialists and book an appointment directly.",
+};
+
+async function DoctorsContent() {
+  const { settings, navigation, sections, doctors, treatments, whatsapp } =
+    await getPublicSiteData();
+  const waTargetPhone = whatsapp.whatsapp_number || settings.whatsapp_number;
+  const dentistsHero = sections.find((s) => s.section_key === "dentists_hero");
+  const heroImg = dentistsHero?.image_url
+    ? getOptimizedCloudinaryUrl(dentistsHero.image_url, { width: 1600 })
+    : "/images/demo/hero.jpg";
+
+  return (
+    <PublicShell
+      settings={settings}
+      navigation={navigation}
+      treatments={treatments}
+      doctors={doctors}
+      whatsapp={whatsapp}
+    >
+      <div className="flex flex-col w-full px-3 gap-3 pb-3 pt-3 bg-[#f5f5f5]">
+        <section className="relative rounded-[24px] overflow-hidden min-h-[340px] sm:min-h-[420px] flex flex-col justify-end p-8 sm:p-12 lg:p-16 bg-[#1e261f]">
+          <img
+            src={heroImg}
+            alt={dentistsHero?.title || "Our Dentists"}
+            className="absolute inset-0 w-full h-full object-cover object-center"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent" />
+          <div className="relative z-10 space-y-3 text-white max-w-2xl">
+            <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md text-xs font-semibold">
+              <span className="w-2 h-2 rounded-full bg-[#C7EF54]" />
+              <span>{dentistsHero?.eyebrow || "Our Dentists"}</span>
+            </span>
+            <h1 className="text-4xl sm:text-5xl lg:text-[56px] font-semibold tracking-[-0.03em]">
+              {dentistsHero?.title || "Meet The Team That Shapes Smiles"}
+            </h1>
+          </div>
+        </section>
+
+        <section className="rounded-[24px] bg-white p-6 sm:p-10 lg:p-14 space-y-10">
+          <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#111111]">
+            Meet The Hands That Transform Smiles
+          </h2>
+
+          {doctors.length === 0 ? (
+            <div className="rounded-[24px] border border-dashed border-[#e5e7eb] bg-[#f5f5f5] p-14 text-center">
+              <p className="font-semibold text-[#111111]">No doctors added yet</p>
+              <p className="text-sm text-[#52525b] mt-1">
+                Add specialists in Admin → Doctors to display them here.
+              </p>
+            </div>
+          ) : (
+            <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {doctors.map((doc) => {
+                const docWaMsg = renderWhatsAppTemplate(
+                  `Hello {{clinic_name}}, I would like to book an appointment with {{doctor_name}}.`,
+                  { clinic_name: settings.clinic_name, doctor_name: doc.name }
+                );
+                const docWaUrl =
+                  doc.whatsapp_enabled && whatsapp.is_enabled && waTargetPhone
+                    ? buildWhatsAppClickToChatUrl(waTargetPhone, docWaMsg)
+                    : null;
+
+                return (
+                  <StaggerCard key={doc.id} className="group space-y-4">
+                    <div className="rounded-[20px] overflow-hidden aspect-[3/4] bg-[#f5f5f5]">
+                      {doc.image_url ? (
+                        <img
+                          src={getOptimizedCloudinaryUrl(doc.image_url, { width: 800 })}
+                          alt={doc.name}
+                          className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-sm text-[#52525b]">
+                          No photo uploaded
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex items-center justify-between gap-3 px-1">
+                      <div>
+                        <h3 className="text-lg font-semibold text-[#111111]">{doc.name}</h3>
+                        <p className="text-xs sm:text-sm text-[#52525b]">
+                          {doc.specialization} · {doc.qualification}
+                        </p>
+                      </div>
+                      <Link
+                        href={`/book?doctor=${doc.id}`}
+                        aria-label={`Book with ${doc.name}`}
+                        className="w-10 h-10 rounded-full border border-[#e5e7eb] flex items-center justify-center text-[#111111] hover:bg-[#5b7a12] hover:text-white hover:border-[#5b7a12] transition-colors shrink-0"
+                      >
+                        <ArrowUpRight className="w-4 h-4" />
+                      </Link>
+                    </div>
+
+                    {docWaUrl && (
+                      <a
+                        href={docWaUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5b7a12] hover:underline px-1"
+                      >
+                        <MessageCircle className="w-3.5 h-3.5" />
+                        <span>WhatsApp Appointment</span>
+                      </a>
+                    )}
+                  </StaggerCard>
+                );
+              })}
+            </StaggerContainer>
+          )}
+        </section>
+      </div>
+    </PublicShell>
+  );
+}
+
+export default function DoctorsPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[#f5f5f5]" />}>
+      <DoctorsContent />
+    </Suspense>
+  );
+}
