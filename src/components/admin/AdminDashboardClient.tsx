@@ -4,9 +4,12 @@ import React, { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
+  Calendar,
   CalendarCheck,
+  ChevronDown,
   Edit3,
   ExternalLink,
+  Eye,
   Globe,
   Image as ImageIcon,
   LayoutDashboard,
@@ -15,6 +18,7 @@ import {
   Menu,
   MessageCircle,
   MessageSquareQuote,
+  Newspaper,
   Plus,
   Save,
   Stethoscope,
@@ -24,6 +28,7 @@ import {
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { CloudinaryUploadField } from "@/components/admin/CloudinaryUploadField";
+import { CustomDatePicker } from "@/components/ui/CustomDatePicker";
 import { buildWhatsAppClickToChatUrl, renderWhatsAppTemplate } from "@/lib/whatsapp";
 import type {
   Appointment,
@@ -33,6 +38,7 @@ import type {
   GalleryItem,
   HomepageSection,
   NavigationItem,
+  NewsArticle,
   Testimonial,
   Treatment,
   WebsiteSettings,
@@ -47,6 +53,7 @@ type TabId =
   | "treatments"
   | "homepage"
   | "gallery"
+  | "news"
   | "testimonials"
   | "whatsapp"
   | "settings";
@@ -58,6 +65,7 @@ interface Props {
   initialTreatments: Treatment[];
   initialSections: HomepageSection[];
   initialGallery: GalleryItem[];
+  initialNews: NewsArticle[];
   initialTestimonials: Testimonial[];
   initialWhatsapp: WhatsAppSettings | null;
   initialTemplates: WhatsAppTemplate[];
@@ -71,7 +79,8 @@ const NAV_TABS: Array<{ id: TabId; label: string; icon: React.ComponentType<{ cl
   { id: "doctors", label: "Doctors", icon: Users },
   { id: "treatments", label: "Services", icon: Stethoscope },
   { id: "homepage", label: "Homepage Sections", icon: LayoutTemplate },
-  { id: "gallery", label: "News & Case Studies", icon: ImageIcon },
+  { id: "gallery", label: "Case Studies", icon: ImageIcon },
+  { id: "news", label: "News", icon: Newspaper },
   { id: "testimonials", label: "Testimonials", icon: MessageSquareQuote },
   { id: "settings", label: "Website Settings", icon: Globe },
 ];
@@ -91,6 +100,7 @@ export function AdminDashboardClient({
   initialTreatments,
   initialSections,
   initialGallery,
+  initialNews,
   initialTestimonials,
   initialWhatsapp,
   initialTemplates,
@@ -109,6 +119,7 @@ export function AdminDashboardClient({
   const [treatments, setTreatments] = useState(initialTreatments);
   const [sections, setSections] = useState(initialSections);
   const [gallery, setGallery] = useState(initialGallery);
+  const [news, setNews] = useState(initialNews);
   const [testimonials, setTestimonials] = useState(initialTestimonials);
   const [whatsapp, setWhatsapp] = useState<WhatsAppSettings>(
     initialWhatsapp || {
@@ -153,18 +164,29 @@ export function AdminDashboardClient({
   const [apptStatusFilter, setApptStatusFilter] = useState<string>("all");
   const [apptDoctorFilter, setApptDoctorFilter] = useState<string>("all");
   const [apptDateFilter, setApptDateFilter] = useState<string>("");
+  const [viewingAppointment, setViewingAppointment] = useState<Appointment | null>(null);
 
   // Editing modals/forms
   const [editingDoctor, setEditingDoctor] = useState<Partial<Doctor> | null>(null);
   const [editingTreatment, setEditingTreatment] = useState<Partial<Treatment> | null>(null);
   const [editingSection, setEditingSection] = useState<HomepageSection | null>(null);
   const [editingGallery, setEditingGallery] = useState<Partial<GalleryItem> | null>(null);
+  const [editingNews, setEditingNews] = useState<Partial<NewsArticle> | null>(null);
   const [editingTestimonial, setEditingTestimonial] = useState<Partial<Testimonial> | null>(null);
   const [newTemplate, setNewTemplate] = useState({ name: "", body_preview: "", category: "UTILITY" });
+  const [deleteConfirm, setDeleteConfirm] = useState<{
+    title: string;
+    message: string;
+    onConfirm: () => Promise<void>;
+  } | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   function notify(text: string, type: "ok" | "err" = "ok") {
     setToast({ type, text });
     setTimeout(() => setToast(null), 3500);
+    if (type === "ok") {
+      fetch("/api/revalidate", { method: "POST" }).catch(() => {});
+    }
   }
 
   async function handleLogout() {
@@ -198,12 +220,17 @@ export function AdminDashboardClient({
     notify("Appointment status updated");
   }
 
-  async function deleteAppointment(id: string) {
-    if (!confirm("Delete this appointment?")) return;
-    const { error } = await supabase.from("appointments").delete().eq("id", id);
-    if (error) return notify(error.message, "err");
-    setAppointments((prev) => prev.filter((a) => a.id !== id));
-    notify("Appointment deleted");
+  function deleteAppointment(id: string) {
+    setDeleteConfirm({
+      title: "Delete Appointment",
+      message: "Are you sure you want to delete this appointment? This action cannot be undone.",
+      onConfirm: async () => {
+        const { error } = await supabase.from("appointments").delete().eq("id", id);
+        if (error) return notify(error.message, "err");
+        setAppointments((prev) => prev.filter((a) => a.id !== id));
+        notify("Appointment deleted");
+      },
+    });
   }
 
   // --- Doctor CRUD ---
@@ -221,7 +248,6 @@ export function AdminDashboardClient({
       experience_years: Number(editingDoctor.experience_years || 0),
       education: editingDoctor.education || null,
       expertise: editingDoctor.expertise || null,
-      certifications: (editingDoctor.certifications || []).filter((c) => c.prefix || c.description),
       service_ids: editingDoctor.service_ids || [],
       linkedin_url: editingDoctor.linkedin_url || null,
       image_url: editingDoctor.image_url || null,
@@ -252,19 +278,24 @@ export function AdminDashboardClient({
     notify("Doctor saved successfully");
   }
 
-  async function deleteDoctor(doc: Doctor) {
-    if (!confirm(`Delete ${doc.name}?`)) return;
-    if (doc.image_public_id) {
-      await fetch("/api/cloudinary/delete", {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ public_id: doc.image_public_id, resource_type: "image" }),
-      }).catch(() => {});
-    }
-    const { error } = await supabase.from("doctors").delete().eq("id", doc.id);
-    if (error) return notify(error.message, "err");
-    setDoctors((prev) => prev.filter((d) => d.id !== doc.id));
-    notify("Doctor removed");
+  function deleteDoctor(doc: Doctor) {
+    setDeleteConfirm({
+      title: `Delete ${doc.name}?`,
+      message: "This will permanently remove the doctor profile and photo from your clinic.",
+      onConfirm: async () => {
+        if (doc.image_public_id) {
+          await fetch("/api/cloudinary/delete", {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ public_id: doc.image_public_id, resource_type: "image" }),
+          }).catch(() => {});
+        }
+        const { error } = await supabase.from("doctors").delete().eq("id", doc.id);
+        if (error) return notify(error.message, "err");
+        setDoctors((prev) => prev.filter((d) => d.id !== doc.id));
+        notify("Doctor removed");
+      },
+    });
   }
 
   // --- Treatment CRUD ---
@@ -314,19 +345,24 @@ export function AdminDashboardClient({
     notify("Treatment saved successfully");
   }
 
-  async function deleteTreatment(t: Treatment) {
-    if (!confirm(`Delete ${t.name}?`)) return;
-    if (t.image_public_id) {
-      await fetch("/api/cloudinary/delete", {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ public_id: t.image_public_id, resource_type: "image" }),
-      }).catch(() => {});
-    }
-    const { error } = await supabase.from("treatments").delete().eq("id", t.id);
-    if (error) return notify(error.message, "err");
-    setTreatments((prev) => prev.filter((x) => x.id !== t.id));
-    notify("Treatment deleted");
+  function deleteTreatment(t: Treatment) {
+    setDeleteConfirm({
+      title: `Delete ${t.name}?`,
+      message: "This will permanently remove this service from the website and Admin.",
+      onConfirm: async () => {
+        if (t.image_public_id) {
+          await fetch("/api/cloudinary/delete", {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ public_id: t.image_public_id, resource_type: "image" }),
+          }).catch(() => {});
+        }
+        const { error } = await supabase.from("treatments").delete().eq("id", t.id);
+        if (error) return notify(error.message, "err");
+        setTreatments((prev) => prev.filter((x) => x.id !== t.id));
+        notify("Treatment deleted");
+      },
+    });
   }
 
   // --- Homepage Section Save ---
@@ -414,26 +450,92 @@ export function AdminDashboardClient({
     notify("Gallery item saved");
   }
 
-  async function deleteGalleryItem(item: GalleryItem) {
-    if (!confirm(`Delete "${item.title}"?`)) return;
-    const ids = [
-      { id: item.media_public_id, type: item.media_type === "video" ? "video" : "image" },
-      { id: item.before_image_public_id, type: "image" },
-      { id: item.after_image_public_id, type: "image" },
-    ];
-    for (const entry of ids) {
-      if (entry.id) {
-        await fetch("/api/cloudinary/delete", {
-          method: "DELETE",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ public_id: entry.id, resource_type: entry.type }),
-        }).catch(() => {});
-      }
+  // --- News CRUD ---
+  async function saveNewsArticle(e: React.FormEvent) {
+    e.preventDefault();
+    if (!editingNews?.title) return notify("Article title is required", "err");
+    const payload = {
+      title: editingNews.title,
+      slug: editingNews.slug || slugify(editingNews.title),
+      category: editingNews.category || "Dental Care",
+      excerpt: editingNews.excerpt || null,
+      content: editingNews.content || null,
+      image_url: editingNews.image_url || null,
+      image_public_id: editingNews.image_public_id || null,
+      author_name: editingNews.author_name || null,
+      read_time: editingNews.read_time || "5 min read",
+      is_featured: editingNews.is_featured ?? false,
+      display_order: Number(editingNews.display_order || news.length + 1),
+      is_published: editingNews.is_published ?? true,
+    };
+
+    if (editingNews.id) {
+      const { data, error } = await supabase
+        .from("news_articles")
+        .update(payload)
+        .eq("id", editingNews.id)
+        .select()
+        .single();
+      if (error) return notify(error.message, "err");
+      setNews((prev) => prev.map((n) => (n.id === editingNews.id ? (data as NewsArticle) : n)));
+    } else {
+      const { data, error } = await supabase
+        .from("news_articles")
+        .insert(payload)
+        .select()
+        .single();
+      if (error) return notify(error.message, "err");
+      setNews((prev) => [...prev, data as NewsArticle]);
     }
-    const { error } = await supabase.from("gallery_items").delete().eq("id", item.id);
-    if (error) return notify(error.message, "err");
-    setGallery((prev) => prev.filter((g) => g.id !== item.id));
-    notify("Gallery item deleted");
+    setEditingNews(null);
+    notify("News article saved");
+  }
+
+  function deleteNewsArticle(article: NewsArticle) {
+    setDeleteConfirm({
+      title: `Delete "${article.title}"?`,
+      message: "This will permanently remove this news article from your website.",
+      onConfirm: async () => {
+        if (article.image_public_id) {
+          await fetch("/api/cloudinary/delete", {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ public_id: article.image_public_id, resource_type: "image" }),
+          }).catch(() => {});
+        }
+        const { error } = await supabase.from("news_articles").delete().eq("id", article.id);
+        if (error) return notify(error.message, "err");
+        setNews((prev) => prev.filter((n) => n.id !== article.id));
+        notify("News article deleted");
+      },
+    });
+  }
+
+  function deleteGalleryItem(item: GalleryItem) {
+    setDeleteConfirm({
+      title: `Delete "${item.title}"?`,
+      message: "This will permanently remove this media item and its stored images.",
+      onConfirm: async () => {
+        const ids = [
+          { id: item.media_public_id, type: item.media_type === "video" ? "video" : "image" },
+          { id: item.before_image_public_id, type: "image" },
+          { id: item.after_image_public_id, type: "image" },
+        ];
+        for (const entry of ids) {
+          if (entry.id) {
+            await fetch("/api/cloudinary/delete", {
+              method: "DELETE",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ public_id: entry.id, resource_type: entry.type }),
+            }).catch(() => {});
+          }
+        }
+        const { error } = await supabase.from("gallery_items").delete().eq("id", item.id);
+        if (error) return notify(error.message, "err");
+        setGallery((prev) => prev.filter((g) => g.id !== item.id));
+        notify("Gallery item deleted");
+      },
+    });
   }
 
   // --- Testimonials CRUD ---
@@ -478,12 +580,17 @@ export function AdminDashboardClient({
     notify("Testimonial saved");
   }
 
-  async function deleteTestimonial(item: Testimonial) {
-    if (!confirm("Delete this testimonial?")) return;
-    const { error } = await supabase.from("testimonials").delete().eq("id", item.id);
-    if (error) return notify(error.message, "err");
-    setTestimonials((prev) => prev.filter((t) => t.id !== item.id));
-    notify("Testimonial deleted");
+  function deleteTestimonial(item: Testimonial) {
+    setDeleteConfirm({
+      title: "Delete Testimonial?",
+      message: `Remove the patient review from ${item.patient_name}?`,
+      onConfirm: async () => {
+        const { error } = await supabase.from("testimonials").delete().eq("id", item.id);
+        if (error) return notify(error.message, "err");
+        setTestimonials((prev) => prev.filter((t) => t.id !== item.id));
+        notify("Testimonial deleted");
+      },
+    });
   }
 
   // --- WhatsApp Settings Save ---
@@ -587,14 +694,22 @@ export function AdminDashboardClient({
 
   return (
     <div className="min-h-screen bg-[#F5F6F7] flex">
-      {/* Toast */}
+      {/* Prominent Save / Action Toast */}
       {toast && (
         <div
-          className={`fixed bottom-6 right-6 z-50 px-5 py-3 rounded-2xl shadow-lg text-sm font-semibold text-white ${
-            toast.type === "ok" ? "bg-[#1F2428] border border-[#A8E62D]" : "bg-red-600"
+          role="status"
+          className={`fixed top-5 right-5 z-50 flex items-center gap-2.5 px-5 py-3.5 rounded-full shadow-2xl text-sm font-semibold transition-all ${
+            toast.type === "ok"
+              ? "bg-[#181C12] text-white border-2 border-[#C7EF54]"
+              : "bg-red-600 text-white border-2 border-red-400"
           }`}
         >
-          {toast.text}
+          <span
+            className={`w-2.5 h-2.5 rounded-full shrink-0 ${
+              toast.type === "ok" ? "bg-[#C7EF54]" : "bg-white"
+            }`}
+          />
+          <span>{toast.text}</span>
         </div>
       )}
 
@@ -610,7 +725,7 @@ export function AdminDashboardClient({
               <img
                 src={settings.logo_url || "/images/mt-logo.png"}
                 alt="Logo"
-                className="w-9 h-9 rounded-xl object-cover bg-white"
+                className="w-10 h-10 p-1 rounded-xl object-contain bg-[#0e3e0e] border border-[#d1d5db]"
               />
               <div>
                 <p className="font-bold text-sm leading-tight">MT Dental Admin</p>
@@ -692,7 +807,7 @@ export function AdminDashboardClient({
           </span>
         </header>
 
-        <main className="p-4 sm:p-8 max-w-6xl w-full mx-auto space-y-6">
+        <main className="p-4 sm:p-6 lg:px-8 w-full space-y-6">
           {/* 1. DASHBOARD OVERVIEW */}
           {activeTab === "dashboard" && (
             <div className="space-y-6">
@@ -772,36 +887,43 @@ export function AdminDashboardClient({
           {activeTab === "appointments" && (
             <div className="space-y-4">
               <div className="rounded-2xl bg-white border border-[#E5E8EC] p-4 flex flex-wrap gap-3 items-center">
-                <select
-                  value={apptStatusFilter}
-                  onChange={(e) => setApptStatusFilter(e.target.value)}
-                  className="px-3 py-2 rounded-xl border border-[#E5E8EC] text-sm bg-[#F5F6F7]"
-                >
-                  <option value="all">All Statuses</option>
-                  <option value="pending">Pending</option>
-                  <option value="confirmed">Confirmed</option>
-                  <option value="completed">Completed</option>
-                  <option value="cancelled">Cancelled</option>
-                </select>
+                <div className="relative">
+                  <select
+                    value={apptStatusFilter}
+                    onChange={(e) => setApptStatusFilter(e.target.value)}
+                    className="appearance-none pl-3.5 pr-9 py-2 rounded-xl border border-[#E5E8EC] text-sm bg-[#F5F6F7]"
+                  >
+                    <option value="all">All Statuses</option>
+                    <option value="pending">Pending</option>
+                    <option value="confirmed">Confirmed</option>
+                    <option value="completed">Completed</option>
+                    <option value="cancelled">Cancelled</option>
+                  </select>
+                  <ChevronDown className="w-4 h-4 text-[#5C6570] pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" />
+                </div>
 
-                <select
-                  value={apptDoctorFilter}
-                  onChange={(e) => setApptDoctorFilter(e.target.value)}
-                  className="px-3 py-2 rounded-xl border border-[#E5E8EC] text-sm bg-[#F5F6F7]"
-                >
-                  <option value="all">All Doctors</option>
-                  {doctors.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.name}
-                    </option>
-                  ))}
-                </select>
+                <div className="relative">
+                  <select
+                    value={apptDoctorFilter}
+                    onChange={(e) => setApptDoctorFilter(e.target.value)}
+                    className="appearance-none pl-3.5 pr-9 py-2 rounded-xl border border-[#E5E8EC] text-sm bg-[#F5F6F7]"
+                  >
+                    <option value="all">All Doctors</option>
+                    {doctors.map((d) => (
+                      <option key={d.id} value={d.id}>
+                        {d.name}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown className="w-4 h-4 text-[#5C6570] pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" />
+                </div>
 
-                <input
-                  type="date"
+                <CustomDatePicker
                   value={apptDateFilter}
-                  onChange={(e) => setApptDateFilter(e.target.value)}
-                  className="px-3 py-2 rounded-xl border border-[#E5E8EC] text-sm bg-[#F5F6F7]"
+                  onChange={setApptDateFilter}
+                  placeholder="DD/MM/YYYY or pick date"
+                  className="sm:w-56"
+                  inputClassName="w-full pl-3.5 pr-10 py-2 rounded-xl border border-[#E5E8EC] text-sm bg-[#F5F6F7] focus:outline-none focus:border-[#A8E62D] focus:bg-white transition-colors"
                 />
                 {apptDateFilter && (
                   <button
@@ -819,12 +941,12 @@ export function AdminDashboardClient({
                   <table className="w-full text-sm text-left">
                     <thead className="bg-[#F5F6F7] text-xs text-[#5C6570] border-b border-[#E5E8EC]">
                       <tr>
-                        <th className="p-4">Patient</th>
-                        <th className="p-4">Phone</th>
-                        <th className="p-4">Treatment / Doctor</th>
-                        <th className="p-4">Preferred Slot</th>
-                        <th className="p-4">Status</th>
-                        <th className="p-4 text-right">Actions</th>
+                        <th className="px-4 py-3">Patient</th>
+                        <th className="px-3 py-3">Phone</th>
+                        <th className="px-3 py-3">Treatment / Doctor</th>
+                        <th className="px-3 py-3">Preferred Slot</th>
+                        <th className="px-3 py-3">Status</th>
+                        <th className="px-4 py-3 text-right">Actions</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#E5E8EC]">
@@ -845,63 +967,98 @@ export function AdminDashboardClient({
                           a.patient_phone,
                           confirmMsg
                         );
+                        const bookedTimeLabel = a.created_at
+                          ? new Date(a.created_at).toLocaleString("en-IN", {
+                              day: "2-digit",
+                              month: "short",
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            })
+                          : null;
 
                         return (
-                          <tr key={a.id}>
-                            <td className="p-4">
-                              <p className="font-semibold">{a.patient_name}</p>
+                          <tr key={a.id} className="align-middle">
+                            <td className="px-4 py-3 max-w-[240px]">
+                              <p className="font-semibold text-[#181C12] truncate">
+                                {a.patient_name}
+                              </p>
                               {a.message && (
-                                <p className="text-xs text-[#5C6570] max-w-xs truncate">
+                                <p className="text-xs text-[#5C6570] truncate">
                                   {a.message}
                                 </p>
                               )}
                             </td>
-                            <td className="p-4">{a.patient_phone}</td>
-                            <td className="p-4">
-                              <p className="font-medium">{a.treatment_name_snapshot || "—"}</p>
-                              <p className="text-xs text-[#5C6570]">
+                            <td className="px-3 py-3 whitespace-nowrap text-[#181C12]">
+                              {a.patient_phone}
+                            </td>
+                            <td className="px-3 py-3 min-w-[220px]">
+                              <p className="font-medium text-[#181C12] leading-snug">
+                                {a.treatment_name_snapshot || "—"}
+                              </p>
+                              <p className="text-xs text-[#5C6570] mt-0.5">
                                 {a.doctor_name_snapshot || "Any Doctor"}
                               </p>
                             </td>
-                            <td className="p-4">
-                              {a.preferred_date} · {a.preferred_time}
-                            </td>
-                            <td className="p-4">
-                              <select
-                                value={a.status}
-                                onChange={(e) =>
-                                  updateAppointmentStatus(
-                                    a.id,
-                                    e.target.value as AppointmentStatus
-                                  )
-                                }
-                                className="px-2.5 py-1.5 rounded-xl border border-[#E5E8EC] text-xs font-semibold bg-[#F5F6F7]"
-                              >
-                                <option value="pending">Pending</option>
-                                <option value="confirmed">Confirmed</option>
-                                <option value="completed">Completed</option>
-                                <option value="cancelled">Cancelled</option>
-                              </select>
-                            </td>
-                            <td className="p-4 text-right space-x-2 whitespace-nowrap">
-                              {waPatientUrl && (
-                                <a
-                                  href={waPatientUrl}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#F3FCE3] text-[#5A8F00] text-xs font-semibold"
-                                >
-                                  <MessageCircle className="w-3.5 h-3.5" />
-                                  WhatsApp
-                                </a>
+                            <td className="px-3 py-3 whitespace-nowrap">
+                              <p className="font-medium text-[#181C12]">
+                                {a.preferred_date} · {a.preferred_time}
+                              </p>
+                              {bookedTimeLabel && (
+                                <p className="text-[11px] text-[#5C6570]">
+                                  Booked: {bookedTimeLabel}
+                                </p>
                               )}
-                              <button
-                                type="button"
-                                onClick={() => deleteAppointment(a.id)}
-                                className="p-1.5 rounded-lg text-red-600 hover:bg-red-50"
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </button>
+                            </td>
+                            <td className="px-3 py-3">
+                              <div className="relative inline-block">
+                                <select
+                                  value={a.status}
+                                  onChange={(e) =>
+                                    updateAppointmentStatus(
+                                      a.id,
+                                      e.target.value as AppointmentStatus
+                                    )
+                                  }
+                                  className="appearance-none pl-3 pr-8 py-1.5 rounded-xl border border-[#E5E8EC] text-xs font-semibold bg-[#F5F6F7]"
+                                >
+                                  <option value="pending">Pending</option>
+                                  <option value="confirmed">Confirmed</option>
+                                  <option value="completed">Completed</option>
+                                  <option value="cancelled">Cancelled</option>
+                                </select>
+                                <ChevronDown className="w-3.5 h-3.5 text-[#5C6570] pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
+                              </div>
+                            </td>
+                            <td className="px-4 py-3 text-right whitespace-nowrap">
+                              <div className="inline-flex items-center justify-end gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => setViewingAppointment(a)}
+                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#F5F6F7] hover:bg-[#C7EF54] text-[#181C12] text-xs font-semibold transition-colors"
+                                >
+                                  <Eye className="w-3.5 h-3.5" />
+                                  <span>View</span>
+                                </button>
+                                {waPatientUrl && (
+                                  <a
+                                    href={waPatientUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    title="Message on WhatsApp"
+                                    className="inline-flex items-center justify-center p-1.5 rounded-xl bg-[#F3FCE3] text-[#5A8F00] hover:bg-[#C7EF54] hover:text-[#181C12] transition-colors"
+                                  >
+                                    <MessageCircle className="w-4 h-4" />
+                                  </a>
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={() => deleteAppointment(a.id)}
+                                  title="Delete appointment"
+                                  className="inline-flex items-center justify-center p-1.5 rounded-xl text-red-600 hover:bg-red-50 transition-colors"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                              </div>
                             </td>
                           </tr>
                         );
@@ -1099,71 +1256,6 @@ export function AdminDashboardClient({
                         })}
                       </div>
                     )}
-                  </div>
-
-                  {/* Certifications */}
-                  <div className="rounded-2xl bg-[#F5F6F7] border border-[#E5E8EC] p-4 space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold uppercase tracking-wider text-[#5C6670]">
-                        Certifications (optional)
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setEditingDoctor({
-                            ...editingDoctor,
-                            certifications: [
-                              ...(editingDoctor.certifications || []),
-                              { prefix: "", description: "" },
-                            ],
-                          })
-                        }
-                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#C7EF54] text-[#181C12] text-xs font-semibold"
-                      >
-                        <Plus className="w-3.5 h-3.5" /> Add Certification
-                      </button>
-                    </div>
-                    {(editingDoctor.certifications || []).map((cert, idx) => (
-                      <div
-                        key={idx}
-                        className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center bg-white p-3 rounded-xl border border-[#E5E8EC]"
-                      >
-                        <input
-                          placeholder="Prefix (e.g. MDS / Diplomate)"
-                          value={cert.prefix}
-                          onChange={(e) => {
-                            const next = [...(editingDoctor.certifications || [])];
-                            next[idx] = { ...next[idx], prefix: e.target.value };
-                            setEditingDoctor({ ...editingDoctor, certifications: next });
-                          }}
-                          className="sm:col-span-4 px-3 py-2 rounded-lg border border-[#E5E8EC] text-xs font-semibold"
-                        />
-                        <input
-                          placeholder="Institution / Board description"
-                          value={cert.description}
-                          onChange={(e) => {
-                            const next = [...(editingDoctor.certifications || [])];
-                            next[idx] = { ...next[idx], description: e.target.value };
-                            setEditingDoctor({ ...editingDoctor, certifications: next });
-                          }}
-                          className="sm:col-span-7 px-3 py-2 rounded-lg border border-[#E5E8EC] text-xs"
-                        />
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setEditingDoctor({
-                              ...editingDoctor,
-                              certifications: (editingDoctor.certifications || []).filter(
-                                (_, i) => i !== idx
-                              ),
-                            })
-                          }
-                          className="sm:col-span-1 text-red-500 text-xs font-semibold hover:underline"
-                        >
-                          Remove
-                        </button>
-                      </div>
-                    ))}
                   </div>
                   <CloudinaryUploadField
                     label="Doctor Profile Photo"
@@ -1452,7 +1544,7 @@ export function AdminDashboardClient({
                       }
                     />
                     <CloudinaryUploadField
-                      label="Services Page Big Banner Image"
+                      label="Services Page Big Banner Image (858 × 622 px landscape)"
                       folder="treatments/banners"
                       value={editingTreatment.banner_image_url}
                       publicId={editingTreatment.banner_image_public_id}
@@ -2193,48 +2285,6 @@ export function AdminDashboardClient({
                           className="w-full px-3 py-2 rounded-xl border border-[#E5E8EC] bg-white text-sm"
                         />
                       </label>
-                      <label className="text-xs font-semibold space-y-1">
-                        <span>Overlay Strength</span>
-                        <select
-                          value={String(editingSection.content_json?.overlay_strength || "medium")}
-                          onChange={(e) =>
-                            setEditingSection({
-                              ...editingSection,
-                              content_json: {
-                                ...editingSection.content_json,
-                                overlay_strength: e.target.value,
-                              },
-                            })
-                          }
-                          className="w-full px-3 py-2 rounded-xl border border-[#E5E8EC] bg-white text-sm"
-                        >
-                          <option value="light">Light</option>
-                          <option value="medium">Medium</option>
-                          <option value="strong">Strong</option>
-                        </select>
-                      </label>
-                      <label className="text-xs font-semibold space-y-1">
-                        <span>Image Focal Position</span>
-                        <select
-                          value={String(
-                            editingSection.content_json?.focal_position || "object-right"
-                          )}
-                          onChange={(e) =>
-                            setEditingSection({
-                              ...editingSection,
-                              content_json: {
-                                ...editingSection.content_json,
-                                focal_position: e.target.value,
-                              },
-                            })
-                          }
-                          className="w-full px-3 py-2 rounded-xl border border-[#E5E8EC] bg-white text-sm"
-                        >
-                          <option value="object-right">Right (Subject on Right)</option>
-                          <option value="object-center">Center</option>
-                          <option value="object-left">Left</option>
-                        </select>
-                      </label>
                       <label className="flex items-center gap-2 text-xs font-semibold sm:col-span-2">
                         <input
                           type="checkbox"
@@ -2311,40 +2361,8 @@ export function AdminDashboardClient({
                     </div>
                   )}
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
-                    <label className="text-xs font-semibold space-y-1">
-                      <span>Background Style</span>
-                      <select
-                        value={editingSection.background_style}
-                        onChange={(e) =>
-                          setEditingSection({
-                            ...editingSection,
-                            background_style: e.target.value as BackgroundStyle,
-                          })
-                        }
-                        className="w-full px-3 py-2 rounded-xl border border-[#E5E8EC] text-sm"
-                      >
-                        <option value="white">White</option>
-                        <option value="grey">Light Grey</option>
-                        <option value="charcoal">Charcoal Dark</option>
-                        <option value="lime_soft">Soft Lime</option>
-                      </select>
-                    </label>
-                    <label className="text-xs font-semibold space-y-1">
-                      <span>Display Order</span>
-                      <input
-                        type="number"
-                        value={editingSection.display_order}
-                        onChange={(e) =>
-                          setEditingSection({
-                            ...editingSection,
-                            display_order: Number(e.target.value),
-                          })
-                        }
-                        className="w-full px-3 py-2 rounded-xl border border-[#E5E8EC] text-sm"
-                      />
-                    </label>
-                    <label className="flex items-center gap-2 text-sm pt-4">
+                  <div className="pt-1">
+                    <label className="flex items-center gap-2 text-sm font-medium">
                       <input
                         type="checkbox"
                         checked={editingSection.is_visible}
@@ -2405,23 +2423,31 @@ export function AdminDashboardClient({
             </div>
           )}
 
-          {/* 6. GALLERY & MEDIA */}
+          {/* 6. CASE STUDIES (Max 3) */}
           {activeTab === "gallery" && (
             <div className="space-y-5">
-              <div className="flex justify-end">
+              <div className="flex items-center justify-between gap-4">
+                <p className="text-xs font-semibold text-[#5C6570]">
+                  Case Studies: {gallery.length} / 3 (maximum 3 allowed)
+                </p>
                 <button
                   type="button"
-                  onClick={() =>
+                  onClick={() => {
+                    if (gallery.length >= 3) {
+                      notify("Maximum 3 Case Studies allowed. Edit or delete an existing one.", "err");
+                      return;
+                    }
                     setEditingGallery({
                       title: "",
-                      category: "Clinic",
-                      media_type: "image",
+                      category: "Implants",
+                      media_type: "before_after",
                       is_visible: true,
-                    })
-                  }
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#A8E62D] text-[#14171A] text-sm font-semibold"
+                    });
+                  }}
+                  disabled={gallery.length >= 3}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#A8E62D] text-[#14171A] text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  <Plus className="w-4 h-4" /> Add Gallery Media
+                  <Plus className="w-4 h-4" /> Add Case Study
                 </button>
               </div>
 
@@ -2570,6 +2596,187 @@ export function AdminDashboardClient({
                       </div>
                     </div>
                     <p className="font-bold text-sm">{item.title}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* 7. NEWS ARTICLES (Dental World News) */}
+          {activeTab === "news" && (
+            <div className="space-y-5">
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setEditingNews({
+                      title: "",
+                      category: "Dental Implants",
+                      excerpt: "",
+                      content: "",
+                      author_name: "",
+                      read_time: "5 min read",
+                      is_featured: false,
+                      is_published: true,
+                    })
+                  }
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#C7EF54] text-[#181C12] text-sm font-semibold"
+                >
+                  <Plus className="w-4 h-4" /> Add News Article
+                </button>
+              </div>
+
+              {editingNews && (
+                <form
+                  onSubmit={saveNewsArticle}
+                  className="rounded-2xl bg-white border border-[#E5E8EC] p-6 space-y-4"
+                >
+                  <h3 className="font-bold text-base">
+                    {editingNews.id ? "Edit News Article" : "New News Article"}
+                  </h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <input
+                      required
+                      placeholder="Article Title *"
+                      value={editingNews.title || ""}
+                      onChange={(e) => setEditingNews({ ...editingNews, title: e.target.value })}
+                      className="sm:col-span-2 px-4 py-2.5 rounded-xl border border-[#E5E8EC] text-sm"
+                    />
+                    <input
+                      placeholder="Category (e.g. Dental Implants, Oral Care)"
+                      value={editingNews.category || ""}
+                      onChange={(e) => setEditingNews({ ...editingNews, category: e.target.value })}
+                      className="px-4 py-2.5 rounded-xl border border-[#E5E8EC] text-sm"
+                    />
+                    <input
+                      placeholder="Read Time (e.g. 5 min read)"
+                      value={editingNews.read_time || ""}
+                      onChange={(e) => setEditingNews({ ...editingNews, read_time: e.target.value })}
+                      className="px-4 py-2.5 rounded-xl border border-[#E5E8EC] text-sm"
+                    />
+                    <input
+                      placeholder="Author Name (optional)"
+                      value={editingNews.author_name || ""}
+                      onChange={(e) =>
+                        setEditingNews({ ...editingNews, author_name: e.target.value })
+                      }
+                      className="sm:col-span-2 px-4 py-2.5 rounded-xl border border-[#E5E8EC] text-sm"
+                    />
+                  </div>
+
+                  <textarea
+                    rows={2}
+                    placeholder="Short Excerpt (1–2 line summary shown on News cards)"
+                    value={editingNews.excerpt || ""}
+                    onChange={(e) => setEditingNews({ ...editingNews, excerpt: e.target.value })}
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#E5E8EC] text-sm"
+                  />
+
+                  <textarea
+                    rows={6}
+                    placeholder="Full Article Description / Content (use blank lines between paragraphs)"
+                    value={editingNews.content || ""}
+                    onChange={(e) => setEditingNews({ ...editingNews, content: e.target.value })}
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#E5E8EC] text-sm"
+                  />
+
+                  <CloudinaryUploadField
+                    label="News Cover Image"
+                    folder="news"
+                    value={editingNews.image_url}
+                    publicId={editingNews.image_public_id}
+                    onChange={(url, public_id) =>
+                      setEditingNews({
+                        ...editingNews,
+                        image_url: url,
+                        image_public_id: public_id,
+                      })
+                    }
+                  />
+
+                  <div className="flex flex-wrap items-center gap-6 text-sm">
+                    <label className="flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        checked={editingNews.is_featured ?? false}
+                        onChange={(e) =>
+                          setEditingNews({ ...editingNews, is_featured: e.target.checked })
+                        }
+                      />
+                      Featured (Monthly Highlight)
+                    </label>
+                    <label className="flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        checked={editingNews.is_published ?? true}
+                        onChange={(e) =>
+                          setEditingNews({ ...editingNews, is_published: e.target.checked })
+                        }
+                      />
+                      Published on Website
+                    </label>
+                  </div>
+
+                  <div className="flex gap-3">
+                    <button
+                      type="submit"
+                      className="px-5 py-2.5 rounded-full bg-[#1F2428] text-white text-sm font-semibold"
+                    >
+                      Save News
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditingNews(null)}
+                      className="px-5 py-2.5 rounded-full bg-[#F5F6F7] text-sm font-semibold"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </form>
+              )}
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {news.map((article) => (
+                  <div
+                    key={article.id}
+                    className="rounded-2xl bg-white border border-[#E5E8EC] p-4 space-y-2.5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-[#5A8F00]">
+                        {article.category}
+                        {article.is_featured ? " · Highlight" : ""}
+                      </span>
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingNews(article);
+                            window.scrollTo({ top: 0, behavior: "smooth" });
+                          }}
+                          className="p-1.5 rounded-lg bg-[#F5F6F7] hover:bg-[#C7EF54]"
+                        >
+                          <Edit3 className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => deleteNewsArticle(article)}
+                          className="p-1.5 rounded-lg bg-red-50 text-red-600"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                    <p className="font-semibold text-sm line-clamp-2">{article.title}</p>
+                    {article.image_url && (
+                      <img
+                        src={article.image_url}
+                        alt={article.title}
+                        className="w-full h-36 object-cover rounded-xl"
+                      />
+                    )}
+                    {article.excerpt && (
+                      <p className="text-xs text-[#52525b] line-clamp-2">{article.excerpt}</p>
+                    )}
                   </div>
                 ))}
               </div>
@@ -3121,6 +3328,151 @@ export function AdminDashboardClient({
           )}
         </main>
       </div>
+
+      {/* Appointment View Details Popup Modal */}
+      {viewingAppointment && (
+        <div className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="w-full max-w-lg rounded-[24px] bg-white border border-[#E5E8EC] p-6 sm:p-7 shadow-2xl space-y-5">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#F4FBE3] text-[#4A5E00] text-xs font-semibold capitalize">
+                  {viewingAppointment.status}
+                </span>
+                <h3 className="text-xl font-bold text-[#181C12] mt-2">
+                  {viewingAppointment.patient_name}
+                </h3>
+                <p className="text-sm text-[#52525b]">{viewingAppointment.patient_phone}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setViewingAppointment(null)}
+                className="p-2 rounded-full bg-[#f5f5f5] hover:bg-[#e5e7eb] text-[#181C12]"
+                aria-label="Close appointment details"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="rounded-2xl bg-[#F5F6F7] p-4 space-y-3 text-sm divide-y divide-[#E5E8EC]">
+              <div className="flex justify-between gap-4 pb-2">
+                <span className="text-[#5C6570]">Treatment(s)</span>
+                <span className="font-semibold text-right text-[#181C12]">
+                  {viewingAppointment.treatment_name_snapshot || "General Consultation"}
+                </span>
+              </div>
+              <div className="flex justify-between gap-4 pt-2 pb-2">
+                <span className="text-[#5C6570]">Preferred Doctor</span>
+                <span className="font-semibold text-right text-[#181C12]">
+                  {viewingAppointment.doctor_name_snapshot || "Any Available Specialist"}
+                </span>
+              </div>
+              <div className="flex justify-between gap-4 pt-2 pb-2">
+                <span className="text-[#5C6570]">Preferred Slot</span>
+                <span className="font-semibold text-right text-[#181C12]">
+                  {viewingAppointment.preferred_date} · {viewingAppointment.preferred_time}
+                </span>
+              </div>
+              <div className="flex justify-between gap-4 pt-2 pb-2">
+                <span className="text-[#5C6570]">Booked On</span>
+                <span className="font-semibold text-right text-[#181C12]">
+                  {viewingAppointment.created_at
+                    ? new Date(viewingAppointment.created_at).toLocaleString("en-IN", {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })
+                    : "—"}
+                </span>
+              </div>
+              <div className="pt-2 space-y-1">
+                <span className="text-[#5C6570] block">Place / Additional Message</span>
+                <p className="text-[#181C12] whitespace-pre-line leading-relaxed">
+                  {viewingAppointment.message || "No additional notes provided."}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-3">
+              {(() => {
+                const msg = renderWhatsAppTemplate(whatsapp.confirmation_message, {
+                  patient_name: viewingAppointment.patient_name,
+                  patient_phone: viewingAppointment.patient_phone,
+                  doctor_name: viewingAppointment.doctor_name_snapshot || "our specialist",
+                  treatment_name:
+                    viewingAppointment.treatment_name_snapshot || "Dental Consultation",
+                  appointment_date: viewingAppointment.preferred_date,
+                  appointment_time: viewingAppointment.preferred_time,
+                  clinic_name: settings.clinic_name,
+                });
+                const url = buildWhatsAppClickToChatUrl(viewingAppointment.patient_phone, msg);
+                return url ? (
+                  <a
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#C7EF54] text-[#181C12] text-sm font-semibold hover:bg-[#B8E342]"
+                  >
+                    <MessageCircle className="w-4 h-4" />
+                    Message on WhatsApp
+                  </a>
+                ) : null;
+              })()}
+              <button
+                type="button"
+                onClick={() => setViewingAppointment(null)}
+                className="px-5 py-2.5 rounded-full bg-[#181C12] text-white text-sm font-semibold"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Website-Styled Delete Confirmation Modal */}
+      {deleteConfirm && (
+        <div className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="w-full max-w-md rounded-[24px] bg-white border border-[#E5E8EC] p-6 sm:p-7 shadow-2xl space-y-5">
+            <div className="flex items-start gap-3.5">
+              <div className="w-11 h-11 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center shrink-0">
+                <Trash2 className="w-5 h-5" />
+              </div>
+              <div className="space-y-1">
+                <h3 className="text-lg font-bold text-[#181C12]">{deleteConfirm.title}</h3>
+                <p className="text-sm text-[#52525b] leading-relaxed">{deleteConfirm.message}</p>
+              </div>
+            </div>
+            <div className="flex items-center justify-end gap-3 pt-1">
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={() => setDeleteConfirm(null)}
+                className="px-5 py-2.5 rounded-full bg-[#f5f5f5] hover:bg-[#e5e7eb] text-[#181C12] text-sm font-semibold transition-colors disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={async () => {
+                  setIsDeleting(true);
+                  try {
+                    await deleteConfirm.onConfirm();
+                    setDeleteConfirm(null);
+                  } finally {
+                    setIsDeleting(false);
+                  }
+                }}
+                className="px-5 py-2.5 rounded-full bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition-colors disabled:opacity-50"
+              >
+                {isDeleting ? "Deleting..." : "Delete"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

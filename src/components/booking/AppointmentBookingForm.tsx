@@ -1,9 +1,11 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Calendar, CheckCircle2, Clock, MessageCircle, Stethoscope, User } from "lucide-react";
+import { Calendar, CheckCircle2, Clock, MapPin, MessageCircle, Stethoscope, User } from "lucide-react";
 import { DentixButton, DENTIX_EASE } from "@/components/ui/MotionPrimitives";
+import { CustomSelect } from "@/components/ui/CustomSelect";
+import { CustomDatePicker } from "@/components/ui/CustomDatePicker";
 import type { Doctor, Treatment, WhatsAppSettings } from "@/types/database";
 
 interface AppointmentBookingFormProps {
@@ -36,11 +38,37 @@ export function AppointmentBookingForm({
 }: AppointmentBookingFormProps) {
   const [patientName, setPatientName] = useState("");
   const [patientPhone, setPatientPhone] = useState("");
-  const [treatmentId, setTreatmentId] = useState(initialTreatmentId);
+  const [patientPlace, setPatientPlace] = useState("");
+  const [selectedTreatmentIds, setSelectedTreatmentIds] = useState<string[]>(
+    initialTreatmentId ? [initialTreatmentId] : []
+  );
   const [doctorId, setDoctorId] = useState(initialDoctorId);
   const [preferredDate, setPreferredDate] = useState("");
   const [preferredTime, setPreferredTime] = useState(TIME_SLOTS[0]);
   const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    setSelectedTreatmentIds(initialTreatmentId ? [initialTreatmentId] : []);
+    setSuccessData(null);
+    setError(null);
+  }, [initialTreatmentId]);
+
+  useEffect(() => {
+    setDoctorId(initialDoctorId);
+    setSuccessData(null);
+    setError(null);
+  }, [initialDoctorId]);
+
+  useEffect(() => {
+    if (initialTreatmentId || initialDoctorId || window.location.hash === "#booking-form") {
+      const el = document.getElementById("booking-form");
+      if (el) {
+        setTimeout(() => {
+          el.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 80);
+      }
+    }
+  }, [initialTreatmentId, initialDoctorId]);
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -63,7 +91,9 @@ export function AppointmentBookingForm({
         body: JSON.stringify({
           patient_name: patientName,
           patient_phone: patientPhone,
-          treatment_id: treatmentId || null,
+          patient_place: patientPlace || null,
+          treatment_id: selectedTreatmentIds[0] || null,
+          treatment_ids: selectedTreatmentIds,
           doctor_id: doctorId || null,
           preferred_date: preferredDate,
           preferred_time: preferredTime,
@@ -137,6 +167,7 @@ export function AppointmentBookingForm({
             setSuccessData(null);
             setPatientName("");
             setPatientPhone("");
+            setPatientPlace("");
             setMessage("");
           }}
           className="text-sm font-semibold text-[#29B6D8] hover:underline"
@@ -201,82 +232,119 @@ export function AppointmentBookingForm({
             required
             value={patientPhone}
             onChange={(e) => setPatientPhone(e.target.value)}
-            placeholder="+91 98765 43210"
+            placeholder="Enter mobile number"
             className="w-full px-4 py-3.5 rounded-2xl bg-[#F5F6F7] border border-[#E5E8EC] text-[#1F2428] placeholder:text-[#5C6570]/60 focus:outline-none focus:border-[#A8E62D] focus:bg-white transition-colors"
           />
         </label>
 
-        <label className="block space-y-2">
+        <label className="block space-y-2 sm:col-span-2">
           <span className="text-sm font-semibold text-[#1F2428] flex items-center gap-2">
-            <Stethoscope className="w-4 h-4 text-[#5A8F00]" />
-            Select Treatment
+            <MapPin className="w-4 h-4 text-[#5A8F00]" />
+            Place / Location
           </span>
-          <select
-            value={treatmentId}
-            onChange={(e) => setTreatmentId(e.target.value)}
-            className="w-full px-4 py-3.5 rounded-2xl bg-[#F5F6F7] border border-[#E5E8EC] text-[#1F2428] focus:outline-none focus:border-[#A8E62D] focus:bg-white transition-colors"
-          >
-            <option value="">General Consultation</option>
-            {treatments.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name}
-              </option>
-            ))}
-          </select>
+          <input
+            type="text"
+            value={patientPlace}
+            onChange={(e) => setPatientPlace(e.target.value)}
+            placeholder="Enter your city or place"
+            className="w-full px-4 py-3.5 rounded-2xl bg-[#F5F6F7] border border-[#E5E8EC] text-[#1F2428] placeholder:text-[#5C6570]/60 focus:outline-none focus:border-[#A8E62D] focus:bg-white transition-colors"
+          />
         </label>
 
-        <label className="block space-y-2">
+        <div className="block space-y-2">
+          <span className="text-sm font-semibold text-[#1F2428] flex items-center gap-2">
+            <Stethoscope className="w-4 h-4 text-[#5A8F00]" />
+            Select Treatment(s)
+          </span>
+          <CustomSelect
+            value=""
+            placeholder={
+              selectedTreatmentIds.length === 0
+                ? "General Consultation (or + add services)"
+                : "+ Add another service..."
+            }
+            onChange={(id) => {
+              if (!id) return;
+              if (!selectedTreatmentIds.includes(id)) {
+                setSelectedTreatmentIds((prev) => [...prev, id]);
+              }
+            }}
+            options={treatments
+              .filter((t) => !selectedTreatmentIds.includes(t.id))
+              .map((t) => ({ value: t.id, label: t.name }))}
+          />
+          {selectedTreatmentIds.length > 0 && (
+            <div className="flex flex-wrap gap-2 pt-1">
+              {selectedTreatmentIds.map((id) => {
+                const tr = treatments.find((t) => t.id === id);
+                if (!tr) return null;
+                return (
+                  <span
+                    key={id}
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F4FBE3] border border-[#C7EF54] text-xs font-semibold text-[#181C12]"
+                  >
+                    <span>{tr.name}</span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setSelectedTreatmentIds((prev) => prev.filter((item) => item !== id))
+                      }
+                      aria-label={`Remove ${tr.name}`}
+                      className="text-[#4A5E00] hover:text-red-600 font-bold leading-none"
+                    >
+                      ×
+                    </button>
+                  </span>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        <div className="block space-y-2">
           <span className="text-sm font-semibold text-[#1F2428] flex items-center gap-2">
             <User className="w-4 h-4 text-[#29B6D8]" />
             Select Doctor
           </span>
-          <select
+          <CustomSelect
             value={doctorId}
-            onChange={(e) => setDoctorId(e.target.value)}
-            className="w-full px-4 py-3.5 rounded-2xl bg-[#F5F6F7] border border-[#E5E8EC] text-[#1F2428] focus:outline-none focus:border-[#A8E62D] focus:bg-white transition-colors"
-          >
-            <option value="">Any Available Specialist</option>
-            {doctors.map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.name} — {d.specialization}
-              </option>
-            ))}
-          </select>
-        </label>
+            onChange={setDoctorId}
+            placeholder="Any Available Specialist"
+            options={[
+              { value: "", label: "Any Available Specialist" },
+              ...doctors.map((d) => ({
+                value: d.id,
+                label: `${d.name} — ${d.specialization}`,
+              })),
+            ]}
+          />
+        </div>
 
-        <label className="block space-y-2">
+        <div className="block space-y-2">
           <span className="text-sm font-semibold text-[#1F2428] flex items-center gap-2">
             <Calendar className="w-4 h-4 text-[#5A8F00]" />
             Preferred Date *
           </span>
-          <input
-            type="date"
+          <CustomDatePicker
             required
-            min={today}
+            minDate={today}
             value={preferredDate}
-            onChange={(e) => setPreferredDate(e.target.value)}
-            className="w-full px-4 py-3.5 rounded-2xl bg-[#F5F6F7] border border-[#E5E8EC] text-[#1F2428] focus:outline-none focus:border-[#A8E62D] focus:bg-white transition-colors"
+            onChange={setPreferredDate}
+            placeholder="DD/MM/YYYY or pick date"
           />
-        </label>
+        </div>
 
-        <label className="block space-y-2">
+        <div className="block space-y-2">
           <span className="text-sm font-semibold text-[#1F2428] flex items-center gap-2">
             <Clock className="w-4 h-4 text-[#5A8F00]" />
             Preferred Time *
           </span>
-          <select
-            required
+          <CustomSelect
             value={preferredTime}
-            onChange={(e) => setPreferredTime(e.target.value)}
-            className="w-full px-4 py-3.5 rounded-2xl bg-[#F5F6F7] border border-[#E5E8EC] text-[#1F2428] focus:outline-none focus:border-[#A8E62D] focus:bg-white transition-colors"
-          >
-            {TIME_SLOTS.map((slot) => (
-              <option key={slot} value={slot}>
-                {slot}
-              </option>
-            ))}
-          </select>
-        </label>
+            onChange={setPreferredTime}
+            options={TIME_SLOTS.map((slot) => ({ value: slot, label: slot }))}
+          />
+        </div>
       </div>
 
       <label className="block space-y-2">

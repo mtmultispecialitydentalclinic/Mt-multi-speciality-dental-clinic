@@ -49,9 +49,9 @@ async function ServiceDetailContent({
       whatsapp={whatsapp}
     >
       <div className="flex flex-col w-full px-3 gap-3 pb-3 pt-2 bg-[#f5f5f5]">
-        {/* 1. Dentix 50/50 Split Hero (Matched Height) */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-3">
-          <div className="lg:col-span-6 rounded-[24px] overflow-hidden h-[300px] sm:h-[400px] lg:h-[440px] bg-white">
+        {/* 1. Dentix 50/50 Split Hero (858:622 Landscape Ratio) */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+          <div className="lg:col-span-6 rounded-[24px] overflow-hidden aspect-[858/622] bg-white">
             {heroImage ? (
               <img
                 src={getOptimizedCloudinaryUrl(heroImage, { width: 1200 })}
@@ -65,7 +65,7 @@ async function ServiceDetailContent({
             )}
           </div>
 
-          <div className="lg:col-span-6 rounded-[24px] bg-white p-7 sm:p-10 lg:p-10 lg:h-[440px] flex flex-col justify-between gap-6">
+          <div className="lg:col-span-6 rounded-[24px] bg-white p-7 sm:p-10 lg:p-10 flex flex-col justify-between gap-6">
             <div className="space-y-3">
               <h1 className="text-3xl sm:text-4xl lg:text-[46px] font-semibold tracking-[-0.03em] text-[#181C12]">
                 {treatment.name}
@@ -127,7 +127,7 @@ async function ServiceDetailContent({
             </div>
 
             <div>
-              <DentixButton href={`/book?treatment=${treatment.id}`} variant="olive" size="md">
+              <DentixButton href={`/book?treatment=${treatment.id}#booking-form`} variant="olive" size="md">
                 Book Online
               </DentixButton>
             </div>
@@ -203,7 +203,7 @@ async function ServiceDetailContent({
                 </div>
                 <span>168 Reviews on Google</span>
               </div>
-              <DentixButton href={`/book?treatment=${treatment.id}`} variant="white" size="md">
+              <DentixButton href={`/book?treatment=${treatment.id}#booking-form`} variant="white" size="md">
                 Book Online
               </DentixButton>
             </div>

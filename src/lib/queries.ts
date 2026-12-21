@@ -1,10 +1,13 @@
 import { cache } from "react";
-import { createServerSupabase } from "@/lib/supabase/server";
+import { cacheLife, cacheTag } from "next/cache";
+import { createPublicSupabase } from "@/lib/supabase/server";
+import { DEFAULT_WHATSAPP_BOOKING_TEMPLATE } from "@/lib/whatsapp";
 import type {
   Doctor,
   GalleryItem,
   HomepageSection,
   NavigationItem,
+  NewsArticle,
   Testimonial,
   Treatment,
   WebsiteSettings,
@@ -261,16 +264,18 @@ const DEFAULT_WHATSAPP: WhatsAppSettings = {
   whatsapp_number: null,
   is_enabled: true,
   cta_label: "Book via WhatsApp",
-  default_appointment_message:
-    "Hello {{clinic_name}}, I would like to book an appointment.\n\nName: {{patient_name}}\nPhone: {{patient_phone}}\nTreatment: {{treatment_name}}\nDoctor: {{doctor_name}}\nPreferred Date: {{appointment_date}}\nPreferred Time: {{appointment_time}}",
+  default_appointment_message: DEFAULT_WHATSAPP_BOOKING_TEMPLATE,
   confirmation_message:
     "Hello {{patient_name}}, your appointment at {{clinic_name}} with {{doctor_name}} for {{treatment_name}} on {{appointment_date}} at {{appointment_time}} is confirmed.",
   cloud_api_enabled: false,
   default_template_name: null,
 };
 
-export const getPublicSiteData = cache(async () => {
-  const supabase = await createServerSupabase();
+async function fetchPublicSiteDataCached() {
+  "use cache";
+  cacheTag("public-site-data");
+  cacheLife({ stale: 300, revalidate: 300, expire: 3600 });
+  const supabase = createPublicSupabase();
 
   if (!supabase) {
     return {
@@ -281,6 +286,7 @@ export const getPublicSiteData = cache(async () => {
       treatments: [] as Treatment[],
       testimonials: [] as Testimonial[],
       gallery: [] as GalleryItem[],
+      news: [] as NewsArticle[],
       whatsapp: DEFAULT_WHATSAPP,
     };
   }
@@ -294,6 +300,7 @@ export const getPublicSiteData = cache(async () => {
       treatmentsRes,
       testimonialsRes,
       galleryRes,
+      newsRes,
       whatsappRes,
     ] = await Promise.all([
       supabase.from("website_settings").select("*").limit(1).maybeSingle(),
@@ -327,6 +334,12 @@ export const getPublicSiteData = cache(async () => {
         .select("*")
         .eq("is_visible", true)
         .order("display_order", { ascending: true }),
+      supabase
+        .from("news_articles")
+        .select("*")
+        .eq("is_published", true)
+        .order("is_featured", { ascending: false })
+        .order("display_order", { ascending: true }),
       supabase.from("whatsapp_settings").select("*").limit(1).maybeSingle(),
     ]);
 
@@ -344,6 +357,7 @@ export const getPublicSiteData = cache(async () => {
       treatments: (treatmentsRes.data as Treatment[] | null) || [],
       testimonials: (testimonialsRes.data as Testimonial[] | null) || [],
       gallery: (galleryRes.data as GalleryItem[] | null) || [],
+      news: (newsRes.data as NewsArticle[] | null) || [],
       whatsapp: (whatsappRes.data as WhatsAppSettings | null) || DEFAULT_WHATSAPP,
     };
   } catch {
@@ -355,7 +369,10 @@ export const getPublicSiteData = cache(async () => {
       treatments: [] as Treatment[],
       testimonials: [] as Testimonial[],
       gallery: [] as GalleryItem[],
+      news: [] as NewsArticle[],
       whatsapp: DEFAULT_WHATSAPP,
     };
   }
-});
+}
+
+export const getPublicSiteData = cache(fetchPublicSiteDataCached);

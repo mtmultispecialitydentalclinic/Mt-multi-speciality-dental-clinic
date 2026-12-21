@@ -118,17 +118,17 @@ export function SiteHeader({ settings, navigation }: SiteHeaderProps) {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label="Toggle navigation menu"
             aria-expanded={mobileOpen}
-            className="lg:hidden relative w-10 h-10 flex items-center justify-center text-[#181C12]"
+            className="lg:hidden relative w-11 h-11 flex items-center justify-center text-[#181C12]"
           >
             <motion.span
-              animate={mobileOpen ? { rotate: 45, y: 0 } : { rotate: 0, y: -4 }}
+              animate={mobileOpen ? { rotate: 45, y: 0 } : { rotate: 0, y: -5 }}
               transition={{ duration: 0.25, ease: DENTIX_EASE }}
-              className="absolute w-6 h-[2px] rounded-full bg-current"
+              className="absolute w-7 h-[2.5px] rounded-full bg-current"
             />
             <motion.span
-              animate={mobileOpen ? { rotate: -45, y: 0 } : { rotate: 0, y: 4 }}
+              animate={mobileOpen ? { rotate: -45, y: 0 } : { rotate: 0, y: 5 }}
               transition={{ duration: 0.25, ease: DENTIX_EASE }}
-              className="absolute w-6 h-[2px] rounded-full bg-current"
+              className="absolute w-7 h-[2.5px] rounded-full bg-current"
             />
           </button>
         </div>
@@ -145,10 +145,10 @@ export function SiteHeader({ settings, navigation }: SiteHeaderProps) {
             >
               <Link
                 href={ctaLink?.href || "/book"}
-                className="flex items-center justify-between px-6 py-4 bg-white text-[#181C12] font-medium text-[18px] active:bg-[#f5f5f5] transition-colors"
+                className="flex items-center justify-between px-6 py-5 bg-white text-[#181C12] font-medium text-[22px] leading-tight active:bg-[#f5f5f5] transition-colors"
               >
                 <span>{ctaLink?.label || "Book Online"}</span>
-                <Plus className="w-5 h-5 text-[#4A5E00]" />
+                <Plus className="w-6 h-6 text-[#4A5E00]" />
               </Link>
 
               <nav className="flex flex-col divide-y divide-[#181C12]/10">
@@ -161,10 +161,10 @@ export function SiteHeader({ settings, navigation }: SiteHeaderProps) {
                   >
                     <Link
                       href={item.href}
-                      className="flex items-center justify-between px-6 py-4 bg-[#C7EF54] text-[#181C12] font-medium text-[18px] active:bg-[#BBE346] transition-colors"
+                      className="flex items-center justify-between px-6 py-5 bg-[#C7EF54] text-[#181C12] font-medium text-[22px] leading-tight active:bg-[#BBE346] transition-colors"
                     >
                       <span>{item.label}</span>
-                      <ArrowRight className="w-5 h-5 text-[#181C12]" />
+                      <ArrowRight className="w-6 h-6 text-[#181C12]" />
                     </Link>
                   </motion.div>
                 ))}

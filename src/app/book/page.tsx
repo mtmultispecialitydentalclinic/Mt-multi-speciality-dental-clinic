@@ -16,11 +16,16 @@ export const metadata: Metadata = {
 async function BookContent({
   searchParams,
 }: {
-  searchParams: Promise<{ doctor?: string; treatment?: string }>;
+  searchParams: Promise<{ doctor?: string; treatment?: string; service?: string }>;
 }) {
   const params = await searchParams;
   const { settings, navigation, sections, doctors, treatments, whatsapp } =
     await getPublicSiteData();
+  const matchedTreatment = params.treatment
+    ? params.treatment
+    : params.service
+    ? treatments.find((t) => t.slug === params.service)?.id || ""
+    : "";
   const bookHero = sections.find((s) => s.section_key === "book_hero");
   const bookHeroImg = bookHero?.image_url
     ? getOptimizedCloudinaryUrl(bookHero.image_url, { width: 1600 })
@@ -60,7 +65,10 @@ async function BookContent({
 
         {/* 50/50 Split: Book a Consultation Form + Contact Info */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
-          <div className="lg:col-span-7 rounded-[24px] bg-white p-6 sm:p-10 space-y-6">
+          <div
+            id="booking-form"
+            className="lg:col-span-7 rounded-[24px] bg-white p-6 sm:p-10 space-y-6 scroll-mt-24"
+          >
             <div className="space-y-1">
               <h2 className="text-2xl sm:text-3xl font-semibold text-[#181C12]">
                 Book a Consultation
@@ -70,12 +78,13 @@ async function BookContent({
               </p>
             </div>
             <AppointmentBookingForm
+              key={`${params.doctor || ""}-${matchedTreatment}`}
               doctors={doctors}
               treatments={treatments}
               whatsapp={whatsapp}
               clinicName={settings.clinic_name}
               initialDoctorId={params.doctor || ""}
-              initialTreatmentId={params.treatment || ""}
+              initialTreatmentId={matchedTreatment}
             />
           </div>
 

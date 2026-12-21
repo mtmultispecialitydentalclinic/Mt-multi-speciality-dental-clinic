@@ -62,10 +62,6 @@ async function DoctorDetailContent({ slug }: { slug: string }) {
     .map((id) => treatments.find((t) => t.id === id))
     .filter((t): t is NonNullable<typeof t> => Boolean(t));
 
-  const certifications = (doctor.certifications || []).filter(
-    (c) => c.prefix || c.description
-  );
-
   const otherDoctors = doctors.filter((d) => d.id !== doctor.id).slice(0, 3);
   const ctaSection = sections.find((s) => s.section_key === "cta");
   const heroSection = sections.find((s) => s.section_key === "hero");
@@ -98,9 +94,9 @@ async function DoctorDetailContent({ slug }: { slug: string }) {
           </Link>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-            {/* Desktop Left Sticky Portrait */}
-            <div className="hidden lg:block lg:col-span-6 lg:sticky lg:top-28 lg:self-start">
-              <div className="rounded-[20px] overflow-hidden aspect-[3/4] bg-[#f5f5f5]">
+            {/* Desktop Left Sticky Portrait (sized to fit screen height in 3:4 ratio) */}
+            <div className="hidden lg:block lg:col-span-5 lg:sticky lg:top-24 lg:self-start">
+              <div className="rounded-[20px] overflow-hidden aspect-[3/4] lg:h-[calc(100vh-140px)] lg:max-h-[560px] lg:w-auto lg:mx-auto bg-[#f5f5f5]">
                 {doctorImageUrl ? (
                   <img
                     src={doctorImageUrl}
@@ -116,7 +112,7 @@ async function DoctorDetailContent({ slug }: { slug: string }) {
             </div>
 
             {/* Right Scrolling Details */}
-            <div className="lg:col-span-6 space-y-8">
+            <div className="lg:col-span-7 space-y-8">
               <div className="space-y-3">
                 <h1 className="text-3xl sm:text-[48px] font-semibold tracking-[-0.04em] leading-[1.15] text-[#181C12]">
                   {doctor.name}
@@ -209,7 +205,7 @@ async function DoctorDetailContent({ slug }: { slug: string }) {
               <div className="flex flex-wrap items-center gap-3">
                 <div className="flex-1 min-w-[220px]">
                   <DentixButton
-                    href={`/book?doctor=${doctor.id}`}
+                    href={`/book?doctor=${doctor.id}#booking-form`}
                     variant="olive"
                     size="lg"
                     className="w-full justify-between"
@@ -245,28 +241,6 @@ async function DoctorDetailContent({ slug }: { slug: string }) {
                   </a>
                 )}
               </div>
-
-              {/* Certifications */}
-              {certifications.length > 0 && (
-                <div className="space-y-4 pt-2">
-                  <h2 className="text-2xl sm:text-[32px] font-semibold tracking-[-0.03em] text-[#181C12]">
-                    Certifications
-                  </h2>
-                  <ul className="space-y-2.5">
-                    {certifications.map((cert, i) => (
-                      <li key={i} className="text-[15px] text-[#3f3f46] leading-relaxed">
-                        {cert.prefix && (
-                          <strong className="font-semibold text-[#181C12]">
-                            {cert.prefix}
-                          </strong>
-                        )}
-                        {cert.prefix && cert.description ? " — " : ""}
-                        {cert.description}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
 
               {/* Offered Services */}
               {doctorServices.length > 0 && (
@@ -306,31 +280,20 @@ async function DoctorDetailContent({ slug }: { slug: string }) {
                 </div>
               )}
 
-              {/* Bottom CTA */}
-              <div className="pt-2">
-                <DentixButton
-                  href={`/book?doctor=${doctor.id}`}
-                  variant="olive"
-                  size="lg"
-                  className="w-full justify-between"
-                >
-                  Book a Consultation
-                </DentixButton>
-              </div>
             </div>
           </div>
         </section>
 
         {/* Other Specialists */}
         {otherDoctors.length > 0 && (
-          <section className="rounded-[24px] bg-white p-6 sm:p-10 lg:p-14 space-y-8">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-              <RevealBlock className="space-y-3">
-                <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#f5f5f5] text-xs font-semibold text-[#181C12]">
+          <section className="rounded-[24px] bg-white p-6 sm:p-8 lg:p-10 space-y-6">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 max-w-[1120px] mx-auto">
+              <RevealBlock className="space-y-2">
+                <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#f5f5f5] text-xs font-semibold text-[#181C12]">
                   <span className="w-2 h-2 rounded-full bg-[#C7EF54]" />
                   <span>Other Specialists</span>
                 </span>
-                <h2 className="text-3xl sm:text-4xl lg:text-[44px] font-semibold tracking-[-0.03em] text-[#181C12]">
+                <h2 className="text-3xl sm:text-4xl lg:text-[40px] font-semibold tracking-[-0.03em] text-[#181C12]">
                   Meet More of Our Experts
                 </h2>
               </RevealBlock>
@@ -339,7 +302,7 @@ async function DoctorDetailContent({ slug }: { slug: string }) {
               </DentixButton>
             </div>
 
-            <StaggerContainer className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <StaggerContainer className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-[1120px] mx-auto">
               {otherDoctors.map((doc) => (
                 <StaggerCard key={doc.id} className="group space-y-3">
                   <Link href={`/dentists/${doc.slug}`} className="block space-y-3">

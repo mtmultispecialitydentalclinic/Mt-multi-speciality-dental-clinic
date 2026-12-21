@@ -53,8 +53,8 @@ async function DoctorsContent() {
           </div>
         </section>
 
-        <section className="rounded-[24px] bg-white p-6 sm:p-10 lg:p-14 space-y-10">
-          <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#111111]">
+        <section className="rounded-[24px] bg-white p-6 sm:p-8 lg:p-10 space-y-6">
+          <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#111111] max-w-[1120px] mx-auto">
             Meet The Hands That Transform Smiles
           </h2>
 
@@ -66,7 +66,7 @@ async function DoctorsContent() {
               </p>
             </div>
           ) : (
-            <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-[1120px] mx-auto">
               {doctors.map((doc) => {
                 const docWaMsg = renderWhatsAppTemplate(
                   `Hello {{clinic_name}}, I would like to book an appointment with {{doctor_name}}.`,
@@ -78,8 +78,8 @@ async function DoctorsContent() {
                     : null;
 
                 return (
-                  <StaggerCard key={doc.id} className="group space-y-4">
-                    <Link href={`/dentists/${doc.slug}`} className="block space-y-4">
+                  <StaggerCard key={doc.id} className="group flex flex-col justify-between h-full gap-4">
+                    <Link href={`/dentists/${doc.slug}`} className="flex-1 flex flex-col gap-4">
                       <div className="rounded-[20px] overflow-hidden aspect-[3/4] bg-[#f5f5f5]">
                         {doc.image_url ? (
                           <img
@@ -94,7 +94,7 @@ async function DoctorsContent() {
                         )}
                       </div>
 
-                      <div className="flex items-center justify-between gap-3 px-1">
+                      <div className="flex items-start justify-between gap-3 px-1">
                         <div>
                           <h3 className="text-lg font-semibold text-[#111111]">{doc.name}</h3>
                           <p className="text-xs sm:text-sm text-[#52525b]">
