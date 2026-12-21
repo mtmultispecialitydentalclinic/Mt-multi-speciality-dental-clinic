@@ -1,5 +1,6 @@
 import React, { Suspense } from "react";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { requireAdminUser } from "@/lib/supabase/server";
 import { AdminDashboardClient } from "@/components/admin/AdminDashboardClient";
 import type {
@@ -8,6 +9,7 @@ import type {
   GalleryItem,
   HomepageSection,
   NavigationItem,
+  NewsArticle,
   Testimonial,
   Treatment,
   WebsiteSettings,
@@ -16,6 +18,7 @@ import type {
 } from "@/types/database";
 
 async function DashboardLoader() {
+  await connection();
   const auth = await requireAdminUser();
   if (!auth) {
     redirect("/admin/login");
@@ -29,6 +32,7 @@ async function DashboardLoader() {
     treatmentsRes,
     sectionsRes,
     galleryRes,
+    newsRes,
     testimonialsRes,
     whatsappRes,
     templatesRes,
@@ -40,6 +44,7 @@ async function DashboardLoader() {
     supabase.from("treatments").select("*").order("display_order", { ascending: true }),
     supabase.from("homepage_sections").select("*").order("display_order", { ascending: true }),
     supabase.from("gallery_items").select("*").order("display_order", { ascending: true }),
+    supabase.from("news_articles").select("*").order("display_order", { ascending: true }),
     supabase.from("testimonials").select("*").order("display_order", { ascending: true }),
     supabase.from("whatsapp_settings").select("*").limit(1).maybeSingle(),
     supabase.from("whatsapp_templates").select("*").order("created_at", { ascending: false }),
@@ -55,6 +60,7 @@ async function DashboardLoader() {
       initialTreatments={(treatmentsRes.data as Treatment[]) || []}
       initialSections={(sectionsRes.data as HomepageSection[]) || []}
       initialGallery={(galleryRes.data as GalleryItem[]) || []}
+      initialNews={(newsRes.data as NewsArticle[]) || []}
       initialTestimonials={(testimonialsRes.data as Testimonial[]) || []}
       initialWhatsapp={(whatsappRes.data as WhatsAppSettings | null) || null}
       initialTemplates={(templatesRes.data as WhatsAppTemplate[]) || []}

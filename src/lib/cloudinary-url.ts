@@ -6,7 +6,7 @@ export function getOptimizedCloudinaryUrl(
   if (!url.includes("res.cloudinary.com") || !url.includes("/upload/")) {
     return url;
   }
-  const transforms = ["f_auto", "q_auto:best"];
+  const transforms = ["f_auto", "q_auto:good"];
   if (options?.width) transforms.push(`w_${options.width}`);
   if (options?.height) transforms.push(`h_${options.height}`);
   if (options?.crop) transforms.push(`c_${options.crop}`);

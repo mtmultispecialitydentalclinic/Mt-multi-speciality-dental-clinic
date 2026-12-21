@@ -44,7 +44,7 @@ export function SiteFooter({
           {/* Column 1: Logo & Circular Social Buttons (Full-width centered on mobile, left-aligned on desktop) */}
           <div className="col-span-2 lg:col-span-1 space-y-5 flex flex-col items-center text-center lg:items-start lg:text-left">
             <Link href="/" className="inline-flex flex-col lg:flex-row items-center gap-3">
-              <div className="w-16 h-16 lg:w-12 lg:h-12 p-1.5 lg:p-1 rounded-2xl lg:rounded-xl overflow-hidden bg-[#0e3e0e] border border-[#d1d5db] shrink-0">
+              <div className="w-16 h-16 lg:w-16 lg:h-16 p-1.5 rounded-2xl overflow-hidden bg-[#0e3e0e] border border-[#d1d5db] shrink-0">
                 <img
                   src={settings.logo_url || "/images/mt-logo.png"}
                   alt={settings.clinic_name}
@@ -216,9 +216,6 @@ export function SiteFooter({
       {/* Bottom Copyright Bar on #f5f5f5 */}
       <div className="px-4 pt-5 pb-2 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#52525b]">
         <p>{settings.copyright_text || `© ${new Date().getFullYear()} ${settings.clinic_name}. All rights reserved.`}</p>
-        <Link href="/admin/login" className="hover:text-[#5b7a12] transition-colors">
-          Clinic Admin
-        </Link>
       </div>
     </footer>
   );

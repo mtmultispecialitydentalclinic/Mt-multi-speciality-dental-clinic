@@ -155,6 +155,23 @@ export interface GalleryItem {
   is_visible: boolean;
 }
 
+export interface NewsArticle {
+  id: string;
+  title: string;
+  slug: string;
+  category: string;
+  excerpt: string | null;
+  content: string | null;
+  image_url: string | null;
+  image_public_id: string | null;
+  author_name: string | null;
+  read_time: string | null;
+  is_featured: boolean;
+  display_order: number;
+  is_published: boolean;
+  created_at?: string;
+}
+
 export interface WhatsAppSettings {
   id: string;
   whatsapp_number: string | null;

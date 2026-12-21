@@ -2,12 +2,19 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { createAdminSupabase } from "@/lib/supabase/admin";
-import { buildWhatsAppClickToChatUrl, renderWhatsAppTemplate } from "@/lib/whatsapp";
+import {
+  buildWhatsAppClickToChatUrl,
+  DEFAULT_WHATSAPP_BOOKING_TEMPLATE,
+  formatAppointmentDate,
+  renderWhatsAppTemplate,
+} from "@/lib/whatsapp";
 
 const appointmentSchema = z.object({
   patient_name: z.string().trim().min(2, "Please enter your full name").max(120),
   patient_phone: z.string().trim().min(6, "Please enter a valid phone number").max(30),
+  patient_place: z.string().trim().max(120).optional().nullable(),
   treatment_id: z.string().uuid().optional().nullable(),
+  treatment_ids: z.array(z.string().uuid()).optional(),
   doctor_id: z.string().uuid().optional().nullable(),
   preferred_date: z.string().min(4, "Please choose a preferred date"),
   preferred_time: z.string().min(2, "Please choose a preferred time"),
@@ -65,19 +72,30 @@ export async function POST(request: Request) {
       );
     }
 
+    const requestedTreatmentIds =
+      data.treatment_ids && data.treatment_ids.length > 0
+        ? data.treatment_ids
+        : data.treatment_id
+        ? [data.treatment_id]
+        : [];
+
     const [doctorRes, treatmentRes, settingsRes, whatsappRes] = await Promise.all([
       data.doctor_id
         ? supabase.from("doctors").select("id, name").eq("id", data.doctor_id).maybeSingle()
         : Promise.resolve({ data: null }),
-      data.treatment_id
-        ? supabase.from("treatments").select("id, name").eq("id", data.treatment_id).maybeSingle()
-        : Promise.resolve({ data: null }),
+      requestedTreatmentIds.length > 0
+        ? supabase.from("treatments").select("id, name").in("id", requestedTreatmentIds)
+        : Promise.resolve({ data: [] }),
       supabase.from("website_settings").select("clinic_name, whatsapp_number").limit(1).maybeSingle(),
       supabase.from("whatsapp_settings").select("*").limit(1).maybeSingle(),
     ]);
 
     const doctorName = doctorRes.data?.name || "Any Available Specialist";
-    const treatmentName = treatmentRes.data?.name || "General Dental Consultation";
+    const matchedTreatments = (treatmentRes.data as Array<{ id: string; name: string }> | null) || [];
+    const treatmentName =
+      matchedTreatments.length > 0
+        ? matchedTreatments.map((t) => t.name).join(", ")
+        : "General Dental Consultation";
     const clinicName = settingsRes.data?.clinic_name || "MT Multi Speciality Dental Clinic";
 
     const { data: inserted, error: insertError } = await supabase
@@ -91,7 +109,12 @@ export async function POST(request: Request) {
         doctor_name_snapshot: doctorName,
         preferred_date: data.preferred_date,
         preferred_time: data.preferred_time,
-        message: data.message || null,
+        message: [
+          data.patient_place ? `Place: ${data.patient_place}` : null,
+          data.message || null,
+        ]
+          .filter(Boolean)
+          .join("\n") || null,
         status: "pending",
       })
       .select()
@@ -107,19 +130,33 @@ export async function POST(request: Request) {
 
     const waSettings = whatsappRes.data;
     const targetPhone = waSettings?.whatsapp_number || settingsRes.data?.whatsapp_number;
-    const templateText =
-      waSettings?.default_appointment_message ||
-      "Hello {{clinic_name}}, I would like to book an appointment.\nName: {{patient_name}}\nPhone: {{patient_phone}}\nTreatment: {{treatment_name}}\nDoctor: {{doctor_name}}\nDate: {{appointment_date}}\nTime: {{appointment_time}}";
+    const dbTemplate = waSettings?.default_appointment_message?.trim() || "";
+    const isLegacyTemplate =
+      !dbTemplate ||
+      dbTemplate.startsWith("Hello {{clinic_name}}, I would like to book an appointment.") ||
+      dbTemplate.includes("🦷") ||
+      dbTemplate.includes("👋");
+    const templateText = isLegacyTemplate ? DEFAULT_WHATSAPP_BOOKING_TEMPLATE : dbTemplate;
 
-    const renderedMessage = renderWhatsAppTemplate(templateText, {
+    let renderedMessage = renderWhatsAppTemplate(templateText, {
       patient_name: data.patient_name,
       patient_phone: data.patient_phone,
+      patient_place: data.patient_place || "",
       doctor_name: doctorName,
       treatment_name: treatmentName,
-      appointment_date: data.preferred_date,
+      appointment_date: formatAppointmentDate(data.preferred_date),
       appointment_time: data.preferred_time,
+      message: data.message?.trim() || "",
       clinic_name: clinicName,
     });
+
+    if (
+      data.message?.trim() &&
+      !templateText.includes("{{message}}") &&
+      !renderedMessage.includes(data.message.trim())
+    ) {
+      renderedMessage = `${renderedMessage}\n\n*Message:* ${data.message.trim()}`;
+    }
 
     const whatsappUrl =
       waSettings?.is_enabled !== false

@@ -96,14 +96,14 @@ async function AboutContent() {
         </section>
 
         {/* 3. Our Team */}
-        <section className="rounded-[24px] bg-white p-6 sm:p-10 lg:p-14 space-y-10">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-            <RevealBlock className="space-y-3">
-              <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#f5f5f5] text-xs font-semibold text-[#181C12]">
+        <section className="rounded-[24px] bg-white p-6 sm:p-8 lg:p-10 space-y-6">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 max-w-[1120px] mx-auto">
+            <RevealBlock className="space-y-2">
+              <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#f5f5f5] text-xs font-semibold text-[#181C12]">
                 <span className="w-2 h-2 rounded-full bg-[#C7EF54]" />
                 <span>Our Team</span>
               </span>
-              <h2 className="text-3xl sm:text-4xl lg:text-[44px] font-semibold tracking-[-0.03em] text-[#181C12]">
+              <h2 className="text-3xl sm:text-4xl lg:text-[40px] font-semibold tracking-[-0.03em] text-[#181C12]">
                 Meet The Hands That Transform Smiles
               </h2>
             </RevealBlock>
@@ -117,7 +117,7 @@ async function AboutContent() {
               Add specialists and tick &quot;Show on Homepage&quot; in Admin → Doctors.
             </div>
           ) : (
-            <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-[1120px] mx-auto">
               {doctors
                 .filter((d) => d.show_on_home !== false)
                 .slice(0, 3)

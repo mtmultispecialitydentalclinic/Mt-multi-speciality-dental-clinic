@@ -414,12 +414,12 @@ export function HomepageRenderer({
                           href={`/services/${t.slug}`}
                           className="group rounded-[20px] sm:rounded-[24px] bg-white border border-[#e5e7eb] shadow-[0_8px_28px_rgba(0,0,0,0.04)] p-3.5 sm:p-5 flex flex-row items-center gap-4 sm:gap-7 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_14px_34px_rgba(0,0,0,0.07)]"
                         >
-                          <div className="w-24 h-24 sm:w-52 sm:h-40 rounded-[14px] sm:rounded-[18px] overflow-hidden bg-[#f5f5f5] shrink-0">
+                          <div className="w-24 h-24 sm:w-52 sm:h-40 rounded-[14px] sm:rounded-[18px] p-1.5 sm:p-2 shrink-0 flex items-center justify-center">
                             {t.image_url ? (
                               <img
                                 src={getOptimizedCloudinaryUrl(t.image_url, { width: 700 })}
                                 alt={t.name}
-                                className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
+                                className="w-full h-full object-contain transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
                                 loading="lazy"
                               />
                             ) : (
@@ -555,14 +555,14 @@ export function HomepageRenderer({
           return (
             <section
               key={section.id}
-              className="rounded-[24px] bg-white p-6 sm:p-10 lg:p-14 space-y-10"
+              className="rounded-[24px] bg-white p-6 sm:p-8 lg:p-10 space-y-6"
             >
-              <RevealBlock className="text-center max-w-2xl mx-auto space-y-3">
-                <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#f5f5f5] text-xs font-semibold text-[#111111]">
+              <RevealBlock className="text-center max-w-2xl mx-auto space-y-2">
+                <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#f5f5f5] text-xs font-semibold text-[#111111]">
                   <span className="w-2 h-2 rounded-full bg-[#C7EF54]" />
                   <span>{section.eyebrow || "Our Team"}</span>
                 </span>
-                <h2 className="text-3xl sm:text-4xl lg:text-[46px] font-semibold tracking-[-0.03em] text-[#111111]">
+                <h2 className="text-3xl sm:text-4xl lg:text-[42px] font-semibold tracking-[-0.03em] text-[#111111]">
                   {section.title || "Meet Our Dental Experts"}
                 </h2>
               </RevealBlock>
@@ -575,7 +575,7 @@ export function HomepageRenderer({
                   </p>
                 </div>
               ) : (
-                <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-[1120px] mx-auto">
                   {homeDoctors.map((doc) => {
                     const docWaMsg = renderWhatsAppTemplate(
                       `Hello {{clinic_name}}, I would like to book an appointment with {{doctor_name}}.`,
@@ -587,8 +587,8 @@ export function HomepageRenderer({
                         : null;
 
                     return (
-                      <StaggerCard key={doc.id} className="group space-y-4">
-                        <Link href={`/dentists/${doc.slug}`} className="block space-y-4">
+                      <StaggerCard key={doc.id} className="group flex flex-col justify-between h-full gap-4">
+                        <Link href={`/dentists/${doc.slug}`} className="flex-1 flex flex-col gap-4">
                           <div className="rounded-[20px] overflow-hidden aspect-[3/4] bg-[#f5f5f5]">
                             {doc.image_url ? (
                               <img
@@ -604,7 +604,7 @@ export function HomepageRenderer({
                             )}
                           </div>
 
-                          <div className="flex items-center justify-between gap-3 px-1">
+                          <div className="flex items-start justify-between gap-3 px-1">
                             <div>
                               <h3 className="text-lg font-semibold text-[#111111]">{doc.name}</h3>
                               <p className="text-xs sm:text-sm text-[#52525b]">

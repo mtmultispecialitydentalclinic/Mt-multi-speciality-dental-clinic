@@ -1,23 +1,41 @@
 import React, { Suspense } from "react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { getPublicSiteData } from "@/lib/queries";
 import { PublicShell } from "@/components/layout/PublicShell";
-import { BeforeAfterSlider, DentixButton } from "@/components/ui/MotionPrimitives";
+import {
+  DentixButton,
+  GoogleReviewBadge,
+  RevealBlock,
+  StaggerCard,
+  StaggerContainer,
+} from "@/components/ui/MotionPrimitives";
 import { getOptimizedCloudinaryUrl } from "@/lib/cloudinary-url";
-import { ArrowUpRight, Sparkles, Star } from "lucide-react";
+import { ArrowUpRight, Sparkles } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Dental World News",
-  description: "Dental articles, clinic news, and patient smile transformations.",
+  description: "Dental articles, clinical insights, and patient guides from our specialists.",
 };
 
 async function NewsContent() {
-  const { settings, navigation, sections, doctors, treatments, gallery, whatsapp } =
+  const { settings, navigation, sections, doctors, treatments, news, whatsapp } =
     await getPublicSiteData();
   const ctaSection = sections.find((s) => s.section_key === "cta");
+  const heroSection = sections.find((s) => s.section_key === "hero");
+  const heroJson = (heroSection?.content_json || {}) as {
+    review_rating?: string;
+    review_count?: string;
+  };
 
-  const featured = gallery[0] || null;
-  const restItems = gallery.slice(1);
+  const featured = news.find((n) => n.is_featured) || news[0] || null;
+  const restArticles = featured ? news.filter((n) => n.id !== featured.id) : [];
+
+  const findAuthorDoctor = (authorName: string | null) => {
+    if (!authorName) return null;
+    const lower = authorName.toLowerCase();
+    return doctors.find((d) => lower.includes(d.name.toLowerCase())) || null;
+  };
 
   return (
     <PublicShell
@@ -27,164 +45,210 @@ async function NewsContent() {
       doctors={doctors}
       whatsapp={whatsapp}
     >
-      <div className="flex flex-col w-full px-4 sm:px-6 lg:px-8 max-w-[1380px] mx-auto gap-10 pb-6 pt-8">
-        {/* Left-Aligned Page Header on #f5f5f5 Canvas */}
-        <h1 className="text-4xl sm:text-5xl lg:text-[52px] font-semibold tracking-[-0.03em] text-[#181C12]">
-          Dental World News
-        </h1>
+      <div className="flex flex-col w-full px-3 gap-3 pb-3 pt-2 bg-[#f5f5f5]">
+        <div className="rounded-[24px] bg-white p-6 sm:p-10 lg:p-14 space-y-12">
+          {/* Page Heading: Left-aligned on desktop, centered on mobile (matching Dentix /blog) */}
+          <h1 className="text-4xl sm:text-5xl lg:text-[56px] font-semibold tracking-[-0.04em] text-[#181C12] text-center sm:text-left">
+            Dental World News
+          </h1>
 
-        {gallery.length === 0 ? (
-          <div className="rounded-[24px] bg-white border border-dashed border-[#e5e7eb] p-14 text-center">
-            <p className="font-semibold text-[#181C12]">No news articles or media added yet</p>
-            <p className="text-sm text-[#52525b] mt-1">
-              Add articles or clinic updates in Admin → News &amp; Case Studies.
-            </p>
-          </div>
-        ) : (
-          <div className="space-y-12">
-            {/* Featured Top Split Row (~60% image / ~40% text) */}
-            {featured && (
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                <div className="lg:col-span-7 relative rounded-[20px] overflow-hidden aspect-[16/10] bg-white">
-                  {featured.media_type === "before_after" &&
-                  featured.before_image_url &&
-                  featured.after_image_url ? (
-                    <BeforeAfterSlider
-                      beforeUrl={getOptimizedCloudinaryUrl(featured.before_image_url, {
-                        width: 1100,
-                      })}
-                      afterUrl={getOptimizedCloudinaryUrl(featured.after_image_url, {
-                        width: 1100,
-                      })}
-                      title={featured.title}
-                    />
-                  ) : featured.media_url ? (
-                    <img
-                      src={getOptimizedCloudinaryUrl(featured.media_url, { width: 1200 })}
-                      alt={featured.title}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <img
-                      src="/images/demo/hero.jpg"
-                      alt={featured.title}
-                      className="w-full h-full object-cover"
-                    />
-                  )}
-                  <span className="absolute top-4 left-4 px-3 py-1 rounded-full bg-black/45 backdrop-blur-md text-white text-xs font-medium">
-                    {featured.category}
-                  </span>
-                </div>
-
-                <div className="lg:col-span-5 space-y-4">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F4FBE3] text-[#4A5E00] text-xs font-semibold">
-                    <Sparkles className="w-3.5 h-3.5" />
-                    <span>Monthly Highlight</span>
-                  </span>
-                  <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#181C12]">
-                    {featured.title}
-                  </h2>
-                  {featured.description && (
-                    <p className="text-sm sm:text-base text-[#52525b] leading-relaxed">
-                      {featured.description}
-                    </p>
-                  )}
-                  <DentixButton href="/book" variant="white" size="sm">
-                    Book Consultation
-                  </DentixButton>
-                </div>
-              </div>
-            )}
-
-            {/* 2-Column Borderless Article/Media Grid */}
-            {restItems.length > 0 && (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                {restItems.map((item) => (
-                  <article key={item.id} className="group space-y-4">
-                    <div className="relative rounded-[18px] overflow-hidden aspect-[3/2] bg-white">
-                      {item.media_type === "before_after" &&
-                      item.before_image_url &&
-                      item.after_image_url ? (
-                        <BeforeAfterSlider
-                          beforeUrl={getOptimizedCloudinaryUrl(item.before_image_url, {
-                            width: 900,
-                          })}
-                          afterUrl={getOptimizedCloudinaryUrl(item.after_image_url, {
-                            width: 900,
-                          })}
-                          title={item.title}
-                        />
-                      ) : item.media_type === "video" && item.media_url ? (
-                        <video
-                          src={item.media_url}
-                          controls
-                          preload="metadata"
-                          className="w-full h-full object-cover"
-                        />
-                      ) : item.media_url ? (
+          {news.length === 0 ? (
+            <div className="rounded-[24px] bg-[#f5f5f5] border border-dashed border-[#e5e7eb] p-14 text-center">
+              <p className="font-semibold text-[#181C12]">No news articles added yet</p>
+              <p className="text-sm text-[#52525b] mt-1">
+                Add articles in Admin → News to publish them here.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-14">
+              {/* Featured Post ("Monthly Highlight") */}
+              {featured && (
+                <RevealBlock>
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <Link
+                      href={`/news/${featured.slug}`}
+                      className="lg:col-span-7 group relative rounded-[20px] overflow-hidden aspect-[16/10] bg-[#f5f5f5] block"
+                    >
+                      {featured.image_url && (
                         <img
-                          src={getOptimizedCloudinaryUrl(item.media_url, { width: 900 })}
-                          alt={item.title}
-                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                          loading="lazy"
+                          src={getOptimizedCloudinaryUrl(featured.image_url, { width: 1200 })}
+                          alt={featured.title}
+                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                         />
-                      ) : null}
-                      <span className="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-black/45 backdrop-blur-md text-white text-xs font-medium">
-                        {item.category}
-                      </span>
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <div className="flex items-start justify-between gap-3">
-                        <h3 className="text-lg sm:text-xl font-semibold text-[#181C12]">
-                          {item.title}
-                        </h3>
-                        <ArrowUpRight className="w-4 h-4 text-[#52525b] group-hover:text-[#4A5E00] shrink-0 mt-1" />
-                      </div>
-                      {item.description && (
-                        <p className="text-sm text-[#52525b] line-clamp-2">{item.description}</p>
                       )}
+                      <span className="absolute top-4 left-4 px-3 py-1 rounded-full bg-black/50 backdrop-blur-md text-white text-xs font-medium">
+                        {featured.category}
+                      </span>
+                    </Link>
+
+                    <div className="lg:col-span-5 space-y-4">
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F4FBE3] text-[#4A5E00] text-xs font-semibold">
+                        <Sparkles className="w-3.5 h-3.5" />
+                        <span>Monthly Highlight</span>
+                      </span>
+
+                      <Link href={`/news/${featured.slug}`} className="block group">
+                        <h2 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] text-[#181C12] group-hover:text-[#4A5E00] transition-colors">
+                          {featured.title}
+                        </h2>
+                      </Link>
+
+                      {featured.excerpt && (
+                        <p className="text-sm sm:text-base text-[#52525b] leading-relaxed line-clamp-3">
+                          {featured.excerpt}
+                        </p>
+                      )}
+
+                      {(featured.author_name || featured.read_time) && (
+                        <div className="flex items-center gap-3 pt-1">
+                          {(() => {
+                            const doc = findAuthorDoctor(featured.author_name);
+                            return doc?.image_url ? (
+                              <img
+                                src={getOptimizedCloudinaryUrl(doc.image_url, { width: 96 })}
+                                alt={doc.name}
+                                className="w-8 h-8 rounded-full object-cover object-top border border-[#e5e7eb]"
+                              />
+                            ) : (
+                              <span className="w-8 h-8 rounded-full bg-[#eef4e2] text-[#4A5E00] text-xs font-bold flex items-center justify-center shrink-0">
+                                {(featured.author_name || settings.clinic_name).charAt(0)}
+                              </span>
+                            );
+                          })()}
+                          <div className="text-xs sm:text-sm text-[#52525b] flex items-center gap-2">
+                            {featured.author_name && (
+                              <span className="font-semibold text-[#181C12]">
+                                {featured.author_name}
+                              </span>
+                            )}
+                            {featured.author_name && featured.read_time && <span>·</span>}
+                            {featured.read_time && <span>{featured.read_time}</span>}
+                          </div>
+                        </div>
+                      )}
+
+                      <div className="pt-2">
+                        <DentixButton
+                          href={`/news/${featured.slug}`}
+                          variant="white"
+                          size="md"
+                          className="w-full sm:w-auto justify-between"
+                        >
+                          Read Article
+                        </DentixButton>
+                      </div>
                     </div>
-                  </article>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
+                  </div>
+                </RevealBlock>
+              )}
+
+              {/* 2-Column Article Grid */}
+              {restArticles.length > 0 && (
+                <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                  {restArticles.map((item) => {
+                    const authorDoc = findAuthorDoctor(item.author_name);
+                    return (
+                      <StaggerCard key={item.id}>
+                        <Link href={`/news/${item.slug}`} className="group block space-y-4">
+                          <div className="relative rounded-[18px] overflow-hidden aspect-[3/2] bg-[#f5f5f5]">
+                            {item.image_url && (
+                              <img
+                                src={getOptimizedCloudinaryUrl(item.image_url, { width: 900 })}
+                                alt={item.title}
+                                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                                loading="lazy"
+                              />
+                            )}
+                            <span className="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-black/50 backdrop-blur-md text-white text-xs font-medium">
+                              {item.category}
+                            </span>
+                          </div>
+
+                          <div className="space-y-2 px-0.5">
+                            <h3 className="text-xl sm:text-2xl font-semibold tracking-tight text-[#181C12] group-hover:text-[#4A5E00] transition-colors">
+                              {item.title}
+                            </h3>
+                            {item.excerpt && (
+                              <p className="text-sm text-[#52525b] line-clamp-2 leading-relaxed">
+                                {item.excerpt}
+                              </p>
+                            )}
+                          </div>
+
+                          <div className="flex items-center justify-between gap-3 pt-1 px-0.5">
+                            <div className="flex items-center gap-2.5 text-xs sm:text-sm text-[#52525b]">
+                              {authorDoc?.image_url ? (
+                                <img
+                                  src={getOptimizedCloudinaryUrl(authorDoc.image_url, { width: 96 })}
+                                  alt={authorDoc.name}
+                                  className="w-7 h-7 rounded-full object-cover object-top border border-[#e5e7eb]"
+                                />
+                              ) : (
+                                <span className="w-7 h-7 rounded-full bg-[#eef4e2] text-[#4A5E00] text-xs font-bold flex items-center justify-center shrink-0">
+                                  {(item.author_name || settings.clinic_name).charAt(0)}
+                                </span>
+                              )}
+                              {item.author_name && (
+                                <span className="font-semibold text-[#181C12]">
+                                  {item.author_name}
+                                </span>
+                              )}
+                              {item.author_name && item.read_time && <span>·</span>}
+                              {item.read_time && <span>{item.read_time}</span>}
+                            </div>
+
+                            <span className="w-9 h-9 rounded-full border border-[#e5e7eb] flex items-center justify-center text-[#181C12] group-hover:bg-[#C7EF54] group-hover:border-[#C7EF54] transition-colors shrink-0">
+                              <ArrowUpRight className="w-4 h-4" />
+                            </span>
+                          </div>
+                        </Link>
+                      </StaggerCard>
+                    );
+                  })}
+                </StaggerContainer>
+              )}
+            </div>
+          )}
+        </div>
 
         {/* Compact Rectangular Final CTA */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-3 pt-4">
-          <div className="lg:col-span-4 rounded-[24px] overflow-hidden h-[220px] lg:h-[250px] bg-white">
-            <img
-              src={
-                ctaSection?.image_url
-                  ? getOptimizedCloudinaryUrl(ctaSection.image_url, { width: 900 })
-                  : "/images/demo/cta-inspection.jpg"
-              }
-              alt={settings.clinic_name}
-              className="w-full h-full object-cover object-center"
-            />
-          </div>
-          <div className="lg:col-span-8 rounded-[24px] bg-[#C7EF54] text-[#181C12] p-7 sm:p-9 lg:p-10 min-h-[220px] lg:h-[250px] flex flex-col justify-between gap-6">
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight max-w-xl">
-              {ctaSection?.title || "We'll give you a reason to smile more. Sign up today."}
-            </h2>
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="inline-flex items-center gap-2 text-xs font-semibold">
-                <span>4.8</span>
-                <div className="flex gap-0.5">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <Star key={i} className="w-3.5 h-3.5 fill-[#181C12] text-[#181C12]" />
-                  ))}
-                </div>
-                <span>168 Reviews on Google</span>
+        {ctaSection && (
+          <section className="grid grid-cols-1 lg:grid-cols-12 gap-3">
+            {ctaSection.image_url && (
+              <div className="lg:col-span-4 rounded-[24px] overflow-hidden h-[220px] lg:h-[250px] bg-white">
+                <img
+                  src={getOptimizedCloudinaryUrl(ctaSection.image_url, { width: 900 })}
+                  alt={ctaSection.title || settings.clinic_name}
+                  className="w-full h-full object-cover"
+                />
               </div>
-              <DentixButton href="/book" variant="white" size="md">
-                Book Online
-              </DentixButton>
+            )}
+            <div
+              className={`${
+                ctaSection.image_url ? "lg:col-span-8" : "lg:col-span-12"
+              } rounded-[24px] bg-[#C7EF54] text-[#181C12] p-7 sm:p-10 lg:px-12 lg:py-9 flex flex-col justify-between gap-6`}
+            >
+              <h2 className="text-3xl sm:text-4xl lg:text-[44px] font-semibold tracking-[-0.04em] leading-[1.06] max-w-xl">
+                {ctaSection.title}
+              </h2>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <GoogleReviewBadge
+                  doctors={doctors}
+                  rating={heroJson.review_rating || "4.8"}
+                  reviewCount={heroJson.review_count || "168 Reviews on Google"}
+                  variant="light"
+                />
+                <DentixButton
+                  href={ctaSection.cta_primary_href || "/book"}
+                  variant="white"
+                  size="lg"
+                >
+                  {ctaSection.cta_primary_label || "Book Online"}
+                </DentixButton>
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        )}
       </div>
     </PublicShell>
   );

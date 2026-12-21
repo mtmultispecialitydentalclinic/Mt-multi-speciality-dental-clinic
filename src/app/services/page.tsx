@@ -66,7 +66,7 @@ async function ServicesContent() {
               return (
                 <StaggerCard
                   key={t.id}
-                  className="group relative rounded-[24px] overflow-hidden min-h-[380px] sm:min-h-[430px] flex flex-col justify-between p-7 sm:p-9 bg-[#1e261f]"
+                  className="group relative rounded-[24px] overflow-hidden aspect-[858/622] flex flex-col justify-between p-6 sm:p-9 bg-[#1e261f]"
                 >
                   <Link href={`/services/${t.slug}`} className="absolute inset-0 z-0">
                     {cardImg ? (
@@ -80,7 +80,7 @@ async function ServicesContent() {
                         <Sparkles className="w-10 h-10 text-white/30" />
                       </div>
                     )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/50 " />
                   </Link>
 
                   <div className="relative z-10 flex justify-end">

@@ -64,14 +64,14 @@ export function DentixButton({
       whileHover={prefersReduced || disabled ? undefined : { y: -1 }}
       whileTap={prefersReduced || disabled ? undefined : { scale: 0.97 }}
       transition={{ duration: 0.22, ease: DENTIX_EASE }}
-      className={`group relative overflow-hidden inline-flex items-center justify-between rounded-full font-medium tracking-tight transition-all duration-300 select-none ${
+      className={`group relative overflow-hidden inline-flex items-center justify-between rounded-full font-medium tracking-tight transition-all duration-300 select-none touch-manipulation ${
         variantClasses[variant]
       } ${sizeClasses[size]} ${disabled ? "opacity-60 cursor-not-allowed" : "cursor-pointer"} ${className}`}
     >
-      {/* Dentix Round/Circular Expanding Hover Fill */}
+      {/* Dentix Round/Circular Expanding Hover / Mobile Tap Fill */}
       <span
         aria-hidden="true"
-        className={`absolute left-1/2 bottom-0 -translate-x-1/2 translate-y-1/2 w-[140%] aspect-square rounded-full scale-0 group-hover:scale-125 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${hoverFillClasses[variant]}`}
+        className={`absolute left-1/2 bottom-0 -translate-x-1/2 translate-y-1/2 w-[140%] aspect-square rounded-full scale-0 group-hover:scale-125 group-active:scale-125 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${hoverFillClasses[variant]}`}
       />
 
       {/* Button Label */}
@@ -80,13 +80,13 @@ export function DentixButton({
       {/* Animated Arrow / Custom Icon */}
       <span className="relative z-10 flex items-center justify-center w-5 h-5 overflow-hidden shrink-0">
         {icon ? (
-          <span className="transition-transform duration-300 group-hover:scale-110">{icon}</span>
+          <span className="transition-transform duration-300 group-hover:scale-110 group-active:scale-110">{icon}</span>
         ) : (
           <>
-            <ArrowUpRight className="w-4 h-4 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-5 group-hover:-translate-y-5" />
+            <ArrowUpRight className="w-4 h-4 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-5 group-hover:-translate-y-5 group-active:translate-x-5 group-active:-translate-y-5" />
             <ArrowUpRight
               aria-hidden="true"
-              className="w-4 h-4 absolute -translate-x-5 translate-y-5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0 group-hover:translate-y-0"
+              className="w-4 h-4 absolute -translate-x-5 translate-y-5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0 group-hover:translate-y-0 group-active:translate-x-0 group-active:translate-y-0"
             />
           </>
         )}
@@ -331,24 +331,25 @@ export function BeforeAfterSlider({
   );
 }
 
+const GOOGLE_REVIEWER_AVATARS = [
+  { src: "/images/reviews/reviewer-1.jpg", alt: "Patient reviewer 1" },
+  { src: "/images/reviews/reviewer-2.jpg", alt: "Patient reviewer 2" },
+  { src: "/images/reviews/reviewer-3.jpg", alt: "Patient reviewer 3" },
+  { src: "/images/reviews/reviewer-4.jpg", alt: "Patient reviewer 4" },
+];
+
 export function GoogleReviewBadge({
-  doctors,
   rating = "4.8",
   reviewCount = "168 Reviews on Google",
   showStars = true,
   variant = "dark",
 }: {
-  doctors: Doctor[];
+  doctors?: Doctor[];
   rating?: string;
   reviewCount?: string;
   showStars?: boolean;
   variant?: "dark" | "light";
 }) {
-  const orderedDoctors = [
-    ...doctors.filter((d) => d.show_on_home !== false && d.image_url),
-    ...doctors.filter((d) => d.show_on_home === false && d.image_url),
-  ].slice(0, 4);
-
   const isDark = variant === "dark";
 
   return (
@@ -359,20 +360,18 @@ export function GoogleReviewBadge({
           : "bg-white/75 border border-[#B3DC3E] text-[#181C12]"
       }`}
     >
-      {orderedDoctors.length > 0 && (
-        <div className="flex -space-x-2 shrink-0">
-          {orderedDoctors.map((d) => (
-            <img
-              key={d.id}
-              src={getOptimizedCloudinaryUrl(d.image_url!, { width: 80 })}
-              alt={d.name}
-              className={`w-7 h-7 rounded-full object-cover object-top ring-1 ${
-                isDark ? "ring-white" : "ring-[#C7EF54]"
-              }`}
-            />
-          ))}
-        </div>
-      )}
+      <div className="flex -space-x-2 shrink-0">
+        {GOOGLE_REVIEWER_AVATARS.map((avatar) => (
+          <img
+            key={avatar.src}
+            src={avatar.src}
+            alt={avatar.alt}
+            className={`w-7 h-7 rounded-full object-cover object-top ring-1 ${
+              isDark ? "ring-white" : "ring-[#C7EF54]"
+            }`}
+          />
+        ))}
+      </div>
       <div className="flex flex-col leading-tight">
         <div className="flex items-center gap-1.5">
           <span className="text-sm font-bold">{rating}</span>
