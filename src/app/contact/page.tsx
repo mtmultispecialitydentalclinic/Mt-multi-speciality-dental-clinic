@@ -31,7 +31,7 @@ async function ContactContent() {
       doctors={doctors}
       whatsapp={whatsapp}
     >
-      <div className="flex flex-col w-full px-3 gap-3 pb-3 pt-3 bg-[#f5f5f5]">
+      <div className="flex flex-col w-full px-2 gap-2.5 pb-3 pt-2 bg-[#f5f5f5]">
         {/* Full-Width Rounded Hero Card */}
         <section className="relative rounded-[24px] overflow-hidden min-h-[300px] sm:min-h-[360px] flex flex-col justify-end p-7 sm:p-12 lg:p-14 bg-[#1e261f]">
           <img

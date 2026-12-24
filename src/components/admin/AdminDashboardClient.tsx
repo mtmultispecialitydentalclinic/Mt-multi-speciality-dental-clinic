@@ -239,6 +239,18 @@ export function AdminDashboardClient({
     if (!editingDoctor?.name || !editingDoctor?.qualification || !editingDoctor?.specialization) {
       return notify("Name, qualification, and specialization are required", "err");
     }
+    const wantsHome = Boolean(editingDoctor.show_on_home);
+    if (wantsHome) {
+      const otherHomeCount = doctors.filter(
+        (d) => d.id !== editingDoctor.id && d.show_on_home === true
+      ).length;
+      if (otherHomeCount >= 3) {
+        return notify(
+          "Maximum 3 doctors can be shown on the homepage. Untick another doctor first.",
+          "err"
+        );
+      }
+    }
     const payload = {
       name: editingDoctor.name,
       slug: editingDoctor.slug || slugify(editingDoctor.name),
@@ -255,7 +267,7 @@ export function AdminDashboardClient({
       available_days: editingDoctor.available_days || null,
       available_hours: editingDoctor.available_hours || null,
       whatsapp_enabled: editingDoctor.whatsapp_enabled ?? true,
-      show_on_home: editingDoctor.show_on_home ?? true,
+      show_on_home: wantsHome,
       display_order: Number(editingDoctor.display_order || doctors.length + 1),
       is_active: editingDoctor.is_active ?? true,
     };
@@ -1287,11 +1299,11 @@ export function AdminDashboardClient({
                     <label className="flex items-center gap-2">
                       <input
                         type="checkbox"
-                        checked={editingDoctor.show_on_home ?? false}
+                        checked={editingDoctor.show_on_home === true}
                         onChange={(e) => {
                           if (e.target.checked) {
                             const otherCount = doctors.filter(
-                              (d) => d.id !== editingDoctor.id && d.show_on_home !== false
+                              (d) => d.id !== editingDoctor.id && d.show_on_home === true
                             ).length;
                             if (otherCount >= 3) {
                               notify(

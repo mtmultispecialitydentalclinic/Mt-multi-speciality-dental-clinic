@@ -46,7 +46,7 @@ async function NewsContent() {
       doctors={doctors}
       whatsapp={whatsapp}
     >
-      <div className="flex flex-col w-full px-3 gap-3 pb-3 pt-2 bg-[#f5f5f5]">
+      <div className="flex flex-col w-full px-2 gap-2.5 pb-3 pt-2 bg-[#f5f5f5]">
         <div className="rounded-[24px] bg-white p-6 sm:p-10 lg:p-14 space-y-12">
           {/* Page Heading: Left-aligned on desktop, centered on mobile (matching Dentix /blog) */}
           <h1 className="text-4xl sm:text-5xl lg:text-[56px] font-semibold tracking-[-0.04em] text-[#181C12] text-center sm:text-left">
