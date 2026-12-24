@@ -36,7 +36,7 @@ async function ServicesContent() {
     >
       <div className="flex flex-col w-full px-2 gap-2.5 pb-3 pt-2 bg-[#f5f5f5]">
         {/* Single White Card: Centered Header + 2-Column Service Cards + Bottom Book Online */}
-        <section className="rounded-[24px] bg-white p-5 sm:p-10 lg:p-14 space-y-8 sm:space-y-10">
+        <section className="rounded-[24px] bg-white p-5 sm:p-10 lg:p-14 space-y-6 sm:space-y-10">
           <div className="text-center max-w-2xl mx-auto space-y-3 pt-2">
             <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#f5f5f5] text-xs font-semibold text-[#181C12]">
               <span className="w-2 h-2 rounded-full bg-[#4A5E00]" />
@@ -101,8 +101,8 @@ async function ServicesContent() {
             </StaggerContainer>
           )}
 
-          <div className="pt-2 flex justify-center">
-            <DentixButton href="/book" variant="olive" size="lg" className="w-full sm:w-auto">
+          <div className="pt-0 sm:pt-2 flex justify-center">
+            <DentixButton href="/book" variant="olive" size="lg">
               Book Online
             </DentixButton>
           </div>
