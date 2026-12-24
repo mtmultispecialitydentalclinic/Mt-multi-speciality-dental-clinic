@@ -38,7 +38,7 @@ export function SiteFooter({
   );
 
   return (
-    <footer className="px-3 pb-4 pt-3 bg-[#f5f5f5]">
+    <footer className="px-2 pb-4 pt-2.5 bg-[#f5f5f5]">
       <div className="bg-white rounded-[24px] p-8 sm:p-12 lg:p-14 border border-[#e5e7eb]/70">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10">
           {/* Column 1: Logo & Circular Social Buttons (Full-width centered on mobile, left-aligned on desktop) */}

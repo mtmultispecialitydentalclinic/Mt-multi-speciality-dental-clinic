@@ -34,7 +34,7 @@ async function ServicesContent() {
       doctors={doctors}
       whatsapp={whatsapp}
     >
-      <div className="flex flex-col w-full px-3 gap-3 pb-3 pt-2 bg-[#f5f5f5]">
+      <div className="flex flex-col w-full px-2 gap-2.5 pb-3 pt-2 bg-[#f5f5f5]">
         {/* Single White Card: Centered Header + 2-Column Service Cards + Bottom Book Online */}
         <section className="rounded-[24px] bg-white p-5 sm:p-10 lg:p-14 space-y-8 sm:space-y-10">
           <div className="text-center max-w-2xl mx-auto space-y-3 pt-2">

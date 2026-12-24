@@ -40,7 +40,7 @@ async function AboutContent() {
       doctors={doctors}
       whatsapp={whatsapp}
     >
-      <div className="flex flex-col w-full px-3 gap-3 pb-3 pt-2 bg-[#f5f5f5]">
+      <div className="flex flex-col w-full px-2 gap-2.5 pb-3 pt-2 bg-[#f5f5f5]">
         {/* 1. Rounded Hero */}
         <section className="relative w-full rounded-[20px] sm:rounded-[24px] overflow-hidden aspect-[3/4] sm:aspect-auto sm:min-h-[590px] lg:min-h-[620px] flex flex-col justify-end items-center text-center p-6 sm:p-12 lg:p-16 bg-[#1e261f]">
           <img
@@ -114,7 +114,7 @@ async function AboutContent() {
             </DentixButton>
           </div>
 
-          {doctors.filter((d) => d.show_on_home !== false).length === 0 ? (
+          {doctors.filter((d) => d.show_on_home === true).length === 0 ? (
             <div className="rounded-[20px] border border-dashed border-[#e5e7eb] bg-[#f5f5f5] p-10 text-center text-sm text-[#52525b]">
               Add specialists and tick &quot;Show on Homepage&quot; in Admin → Doctors.
             </div>
@@ -122,7 +122,7 @@ async function AboutContent() {
             <>
               <MobileCarousel arrowTopClass="top-[40%]">
                 {doctors
-                  .filter((d) => d.show_on_home !== false)
+                  .filter((d) => d.show_on_home === true)
                   .slice(0, 3)
                   .map((doc) => (
                     <div key={doc.id} className="group space-y-4">
@@ -160,7 +160,7 @@ async function AboutContent() {
 
               <StaggerContainer className="hidden md:grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-[1120px] mx-auto">
                 {doctors
-                  .filter((d) => d.show_on_home !== false)
+                  .filter((d) => d.show_on_home === true)
                   .slice(0, 3)
                   .map((doc) => (
                   <StaggerCard key={doc.id} className="group space-y-4">
