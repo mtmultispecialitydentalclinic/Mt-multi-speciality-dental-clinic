@@ -96,7 +96,7 @@ export function HomepageRenderer({
 
           return (
             <section key={section.id} className="pt-2">
-              <div className="relative w-full rounded-[20px] sm:rounded-[24px] overflow-hidden min-h-[calc(100svh-94px)] sm:aspect-auto sm:min-h-[590px] lg:min-h-[620px] flex flex-col justify-between bg-[#1e261f]">
+              <div className="relative w-full rounded-[20px] sm:rounded-[24px] overflow-hidden min-h-[calc(100svh-94px)] sm:h-[calc(100svh-96px)] sm:min-h-[500px] sm:max-h-[620px] flex flex-col justify-between bg-[#1e261f]">
                 <picture className="contents">
                   {mobileHeroImg && (
                     <source media="(max-width: 639px)" srcSet={mobileHeroImg} />
@@ -123,8 +123,8 @@ export function HomepageRenderer({
                 />
 
                 {/* Top/Left Hero Copy */}
-                <div className="relative z-10 w-full px-5 pt-5 pb-45 sm:px-22 sm:pt-16 lg:px-14 lg:pt-18 max-w-[660px] space-y-3 sm:space-y-5">
-                  <h1 className="text-[38px] sm:text-[58px] lg:text-[72px] font-semibold tracking-[-0.04em] leading-[1.06] text-white">
+                <div className="relative z-10 w-full px-5 pt-5 pb-45 sm:pb-0 sm:px-12 sm:pt-12 lg:px-14 lg:pt-14 max-w-[740px] space-y-3 sm:space-y-4">
+                  <h1 className="text-[38px] sm:text-[52px] lg:text-[64px] font-semibold tracking-[-0.04em] leading-[1.06] text-white">
                     {(section.title || "Premium Implant Dentistry Clinic")
                       .split(" ")
                       .map((word, wi) => (
@@ -358,7 +358,7 @@ export function HomepageRenderer({
                     </Link>
                   </div>
 
-                  <div className="space-y-2">
+                  <div className="space-y-2 sm:text-center sm:my-auto sm:max-w-md sm:mx-auto">
                     <h3 className="text-2xl sm:text-3xl font-semibold leading-tight">
                       {String(
                         section.content_json?.promo_title ||
