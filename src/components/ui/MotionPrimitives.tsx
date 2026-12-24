@@ -133,9 +133,9 @@ export function ScrollRevealStatement({
   const prefersReduced = useReducedMotion();
   const { scrollYProgress } = useScroll({
     target: ref,
-    offset: ["start 0.88", "end 0.45"],
+    offset: ["start 0.95", "start 0.65"],
   });
-  const opacity = useTransform(scrollYProgress, [0, 1], [0.35, 1]);
+  const opacity = useTransform(scrollYProgress, [0, 1], [0.75, 1]);
 
   if (prefersReduced) {
     return (
