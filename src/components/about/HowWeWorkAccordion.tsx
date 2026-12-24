@@ -53,7 +53,9 @@ export function HowWeWorkAccordion({
                 type="button"
                 onClick={() => setOpenIndex(isOpen ? -1 : idx)}
                 aria-expanded={isOpen}
-                className="w-full text-left flex items-start sm:items-center justify-between gap-5 group"
+                className={`w-full text-left flex items-start sm:items-center justify-between group ${
+                  isOpen ? "gap-0 sm:gap-5" : "gap-4 sm:gap-5"
+                }`}
               >
                 <div className="flex flex-col sm:flex-row sm:items-center gap-5 sm:gap-8 flex-1">
                   {/* Thumbnail when collapsed, full image when expanded */}
@@ -117,8 +119,12 @@ export function HowWeWorkAccordion({
                   </div>
                 </div>
 
-                {/* Right + / - Circle */}
-                <span className="w-9 h-9 rounded-full border border-[#e5e7eb] bg-[#f5f5f5] group-hover:bg-[#C7EF54] group-hover:border-[#B3DC3E] flex items-center justify-center text-[#181C12] transition-colors shrink-0 mt-1 sm:mt-0">
+                {/* Right + / - Circle (hidden on mobile when expanded so image is full-width) */}
+                <span
+                  className={`w-9 h-9 rounded-full border border-[#e5e7eb] bg-[#f5f5f5] group-hover:bg-[#C7EF54] group-hover:border-[#B3DC3E] items-center justify-center text-[#181C12] transition-colors shrink-0 mt-1 sm:mt-0 ${
+                    isOpen ? "hidden sm:flex" : "flex"
+                  }`}
+                >
                   {isOpen ? <Minus className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
                 </span>
               </button>

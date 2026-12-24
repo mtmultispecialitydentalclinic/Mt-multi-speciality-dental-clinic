@@ -2249,6 +2249,85 @@ export function AdminDashboardClient({
                     </div>
                   )}
 
+                  {editingSection.section_key === "intro" && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-xl bg-[#F5F6F7] border border-[#E5E8EC]">
+                      <p className="sm:col-span-2 text-xs font-bold uppercase tracking-wider text-[#5C6570]">
+                        First Visit / Consultation Card (Green Card)
+                      </p>
+                      <label className="text-xs font-semibold space-y-1">
+                        <span>Badge Label</span>
+                        <input
+                          value={String(editingSection.content_json?.promo_badge || "First Visit")}
+                          onChange={(e) =>
+                            setEditingSection({
+                              ...editingSection,
+                              content_json: {
+                                ...editingSection.content_json,
+                                promo_badge: e.target.value,
+                              },
+                            })
+                          }
+                          className="w-full px-3 py-2 rounded-xl border border-[#E5E8EC] bg-white text-sm"
+                        />
+                      </label>
+                      <label className="text-xs font-semibold space-y-1">
+                        <span>Card Link</span>
+                        <input
+                          value={String(editingSection.content_json?.promo_href || "/book")}
+                          onChange={(e) =>
+                            setEditingSection({
+                              ...editingSection,
+                              content_json: {
+                                ...editingSection.content_json,
+                                promo_href: e.target.value,
+                              },
+                            })
+                          }
+                          className="w-full px-3 py-2 rounded-xl border border-[#E5E8EC] bg-white text-sm"
+                        />
+                      </label>
+                      <label className="text-xs font-semibold space-y-1 sm:col-span-2">
+                        <span>Card Heading</span>
+                        <input
+                          value={String(
+                            editingSection.content_json?.promo_title ||
+                              "Your first consultation is free of charge"
+                          )}
+                          onChange={(e) =>
+                            setEditingSection({
+                              ...editingSection,
+                              content_json: {
+                                ...editingSection.content_json,
+                                promo_title: e.target.value,
+                              },
+                            })
+                          }
+                          className="w-full px-3 py-2 rounded-xl border border-[#E5E8EC] bg-white text-sm"
+                        />
+                      </label>
+                      <label className="text-xs font-semibold space-y-1 sm:col-span-2">
+                        <span>Card Description</span>
+                        <textarea
+                          rows={2}
+                          value={String(
+                            editingSection.content_json?.promo_description ||
+                              "Book a consultation today. We'd love to give you a reason to smile more ;)"
+                          )}
+                          onChange={(e) =>
+                            setEditingSection({
+                              ...editingSection,
+                              content_json: {
+                                ...editingSection.content_json,
+                                promo_description: e.target.value,
+                              },
+                            })
+                          }
+                          className="w-full px-3 py-2 rounded-xl border border-[#E5E8EC] bg-white text-sm"
+                        />
+                      </label>
+                    </div>
+                  )}
+
                   {editingSection.section_key === "hero" && (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 p-4 rounded-xl bg-[#F5F6F7] border border-[#E5E8EC]">
                       <label className="text-xs font-semibold space-y-1">
@@ -2338,7 +2417,86 @@ export function AdminDashboardClient({
                           })
                         }
                       />
-                      {editingSection.section_key === "hero" && (
+                      {editingSection.section_key === "intro" && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-xl bg-[#F5F6F7] border border-[#E5E8EC]">
+                      <p className="sm:col-span-2 text-xs font-bold uppercase tracking-wider text-[#5C6570]">
+                        First Visit / Consultation Card (Green Card)
+                      </p>
+                      <label className="text-xs font-semibold space-y-1">
+                        <span>Badge Label</span>
+                        <input
+                          value={String(editingSection.content_json?.promo_badge || "First Visit")}
+                          onChange={(e) =>
+                            setEditingSection({
+                              ...editingSection,
+                              content_json: {
+                                ...editingSection.content_json,
+                                promo_badge: e.target.value,
+                              },
+                            })
+                          }
+                          className="w-full px-3 py-2 rounded-xl border border-[#E5E8EC] bg-white text-sm"
+                        />
+                      </label>
+                      <label className="text-xs font-semibold space-y-1">
+                        <span>Card Link</span>
+                        <input
+                          value={String(editingSection.content_json?.promo_href || "/book")}
+                          onChange={(e) =>
+                            setEditingSection({
+                              ...editingSection,
+                              content_json: {
+                                ...editingSection.content_json,
+                                promo_href: e.target.value,
+                              },
+                            })
+                          }
+                          className="w-full px-3 py-2 rounded-xl border border-[#E5E8EC] bg-white text-sm"
+                        />
+                      </label>
+                      <label className="text-xs font-semibold space-y-1 sm:col-span-2">
+                        <span>Card Heading</span>
+                        <input
+                          value={String(
+                            editingSection.content_json?.promo_title ||
+                              "Your first consultation is free of charge"
+                          )}
+                          onChange={(e) =>
+                            setEditingSection({
+                              ...editingSection,
+                              content_json: {
+                                ...editingSection.content_json,
+                                promo_title: e.target.value,
+                              },
+                            })
+                          }
+                          className="w-full px-3 py-2 rounded-xl border border-[#E5E8EC] bg-white text-sm"
+                        />
+                      </label>
+                      <label className="text-xs font-semibold space-y-1 sm:col-span-2">
+                        <span>Card Description</span>
+                        <textarea
+                          rows={2}
+                          value={String(
+                            editingSection.content_json?.promo_description ||
+                              "Book a consultation today. We'd love to give you a reason to smile more ;)"
+                          )}
+                          onChange={(e) =>
+                            setEditingSection({
+                              ...editingSection,
+                              content_json: {
+                                ...editingSection.content_json,
+                                promo_description: e.target.value,
+                              },
+                            })
+                          }
+                          className="w-full px-3 py-2 rounded-xl border border-[#E5E8EC] bg-white text-sm"
+                        />
+                      </label>
+                    </div>
+                  )}
+
+                  {editingSection.section_key === "hero" && (
                         <CloudinaryUploadField
                           label="Mobile Hero Image (Recommended: 3:4 / 900×1200 portrait)"
                           folder="sections/hero-mobile"
