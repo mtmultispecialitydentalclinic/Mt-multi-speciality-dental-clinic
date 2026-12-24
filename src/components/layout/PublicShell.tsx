@@ -27,7 +27,7 @@ export function PublicShell({
   children,
 }: PublicShellProps) {
   return (
-    <div className="min-h-screen flex flex-col bg-[#f5f5f5] text-[#181C12] pt-[88px] overflow-x-clip">
+    <div className="min-h-screen flex flex-col bg-[#f5f5f5] text-[#181C12] pt-[78px] overflow-x-clip">
       <SiteHeader settings={settings} navigation={navigation} whatsapp={whatsapp} />
       <main className="flex-1">{children}</main>
       <SiteFooter

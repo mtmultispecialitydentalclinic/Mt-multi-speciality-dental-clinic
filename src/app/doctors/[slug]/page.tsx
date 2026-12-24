@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPublicSiteData } from "@/lib/queries";
 import { PublicShell } from "@/components/layout/PublicShell";
+import { BottomCtaBanner } from "@/components/layout/BottomCtaBanner";
 import {
   DentixButton,
   GoogleReviewBadge,
@@ -336,43 +337,12 @@ async function DoctorDetailContent({ slug }: { slug: string }) {
         )}
 
         {/* Dynamic Appointment CTA Banner (from Supabase cta section) */}
-        {ctaSection && (
-          <section className="grid grid-cols-1 lg:grid-cols-12 gap-3">
-            {ctaSection.image_url && (
-              <div className="lg:col-span-4 rounded-[24px] overflow-hidden h-[220px] lg:h-[250px] bg-white">
-                <img
-                  src={getOptimizedCloudinaryUrl(ctaSection.image_url, { width: 900 })}
-                  alt={ctaSection.title || settings.clinic_name}
-                  className="w-full h-full object-cover"
-                />
-              </div>
-            )}
-            <div
-              className={`${
-                ctaSection.image_url ? "lg:col-span-8" : "lg:col-span-12"
-              } rounded-[24px] bg-[#C7EF54] text-[#181C12] p-7 sm:p-10 lg:px-12 lg:py-9 flex flex-col justify-between gap-6`}
-            >
-              <h2 className="text-3xl sm:text-4xl lg:text-[44px] font-semibold tracking-[-0.04em] leading-[1.06] max-w-xl">
-                {ctaSection.title}
-              </h2>
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <GoogleReviewBadge
-                  doctors={doctors}
-                  rating={heroJson.review_rating || "4.8"}
-                  reviewCount={heroJson.review_count || "168 Reviews on Google"}
-                  variant="light"
-                />
-                <DentixButton
-                  href={ctaSection.cta_primary_href || "/book"}
-                  variant="white"
-                  size="lg"
-                >
-                  {ctaSection.cta_primary_label || "Book Online"}
-                </DentixButton>
-              </div>
-            </div>
-          </section>
-        )}
+        <BottomCtaBanner
+          ctaSection={ctaSection}
+          heroSection={heroSection}
+          settings={settings}
+          ctaHref={`/book?doctor=${doctor.id}#booking-form`}
+        />
       </div>
     </PublicShell>
   );

@@ -49,7 +49,7 @@ export function SiteHeader({ settings, navigation }: SiteHeaderProps) {
       }}
       animate={hidden ? "hidden" : "visible"}
       transition={{ duration: 0.32, ease: DENTIX_EASE }}
-      className="fixed top-0 left-0 right-0 z-50 w-full px-3 pt-3"
+      className="fixed top-0 left-0 right-0 z-50 w-full px-2 pt-2"
     >
       <div
         className={`mx-auto w-full rounded-[20px] overflow-hidden transition-colors duration-300 shadow-[0_8px_30px_rgba(0,0,0,0.08)] ${
