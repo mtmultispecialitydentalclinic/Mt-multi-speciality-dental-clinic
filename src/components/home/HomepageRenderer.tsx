@@ -7,6 +7,7 @@ import {
   ArrowUpRight,
   Award,
   CheckCircle2,
+  Gift,
   Image as ImageIcon,
   MapPin,
   MessageCircle,
@@ -26,6 +27,7 @@ import {
   StaggerCard,
   StaggerContainer,
 } from "@/components/ui/MotionPrimitives";
+import { MobileCarousel } from "@/components/ui/MobileCarousel";
 import { getOptimizedCloudinaryUrl } from "@/lib/cloudinary-url";
 import { buildWhatsAppClickToChatUrl, renderWhatsAppTemplate } from "@/lib/whatsapp";
 import type {
@@ -93,7 +95,7 @@ export function HomepageRenderer({
 
           return (
             <section key={section.id} className="pt-2">
-              <div className="relative w-full rounded-[20px] sm:rounded-[24px] overflow-hidden aspect-[3/4] sm:aspect-auto sm:min-h-[590px] lg:min-h-[620px] flex flex-col justify-between bg-[#1e261f]">
+              <div className="relative w-full rounded-[20px] sm:rounded-[24px] overflow-hidden min-h-[calc(100svh-104px)] sm:aspect-auto sm:min-h-[590px] lg:min-h-[620px] flex flex-col justify-between bg-[#1e261f]">
                 <picture className="contents">
                   {mobileHeroImg && (
                     <source media="(max-width: 639px)" srcSet={mobileHeroImg} />
@@ -120,22 +122,33 @@ export function HomepageRenderer({
                 />
 
                 {/* Top/Left Hero Copy */}
-                <div className="relative z-10 w-full px-5 pt-8 pb-4 sm:px-12 sm:pt-16 lg:px-14 lg:pt-18 max-w-[660px] space-y-4 sm:space-y-5">
-                  <motion.h1
-                    initial={prefersReduced ? false : { opacity: 0, y: 24 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.65, ease: DENTIX_EASE }}
-                    className="text-[38px] sm:text-[58px] lg:text-[72px] font-semibold tracking-[-0.04em] leading-[1.06] text-white"
-                  >
-                    {section.title || "Premium Implant Dentistry Clinic"}
-                  </motion.h1>
+                <div className="relative z-10 w-full px-5 pt-5 pb-45 sm:px-22 sm:pt-16 lg:px-14 lg:pt-18 max-w-[660px] space-y-3 sm:space-y-5">
+                  <h1 className="text-[38px] sm:text-[58px] lg:text-[72px] font-semibold tracking-[-0.04em] leading-[1.06] text-white">
+                    {(section.title || "Premium Implant Dentistry Clinic")
+                      .split(" ")
+                      .map((word, wi) => (
+                        <motion.span
+                          key={`${word}-${wi}`}
+                          initial={prefersReduced ? false : { opacity: 0, y: 18 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{
+                            duration: 0.55,
+                            delay: wi * 0.055,
+                            ease: DENTIX_EASE,
+                          }}
+                          className="inline-block mr-[0.26em]"
+                        >
+                          {word}
+                        </motion.span>
+                      ))}
+                  </h1>
 
                   {section.description && (
                     <motion.p
-                      initial={prefersReduced ? false : { opacity: 0, y: 18 }}
+                      initial={prefersReduced ? false : { opacity: 0, y: 16 }}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.6, delay: 0.1, ease: DENTIX_EASE }}
-                      className="text-[14px] sm:text-[17px] leading-relaxed text-white/90 max-w-[440px]"
+                      transition={{ duration: 0.6, delay: 0.22, ease: DENTIX_EASE }}
+                      className="text-[15px] sm:text-[17px] leading-[1.45] text-white/95 max-w-[310px] sm:max-w-[440px]"
                     >
                       {section.description}
                     </motion.p>
@@ -327,11 +340,16 @@ export function HomepageRenderer({
                   className="lg:col-span-5 rounded-[24px] bg-[#C7EF54] text-[#181C12] p-7 sm:p-9 min-h-[280px] sm:min-h-[320px] flex flex-col justify-between"
                 >
                   <div className="flex items-start justify-between">
-                    <span className="px-3.5 py-1.5 rounded-full bg-white/60 text-xs font-semibold">
-                      First Visit
-                    </span>
+                    <div className="inline-flex items-center gap-2">
+                      <span className="w-10 h-10 rounded-full bg-white/80 text-[#4A5E00] flex items-center justify-center shadow-xs">
+                        <Gift className="w-5 h-5" />
+                      </span>
+                      <span className="px-3.5 py-1.5 rounded-full bg-white/60 text-xs font-semibold">
+                        {String(section.content_json?.promo_badge || "First Visit")}
+                      </span>
+                    </div>
                     <Link
-                      href="/book"
+                      href={String(section.content_json?.promo_href || "/book")}
                       aria-label="Book first consultation"
                       className="w-10 h-10 rounded-full bg-white/70 hover:bg-white text-[#181C12] flex items-center justify-center transition-colors"
                     >
@@ -341,10 +359,16 @@ export function HomepageRenderer({
 
                   <div className="space-y-2">
                     <h3 className="text-2xl sm:text-3xl font-semibold leading-tight">
-                      Your first consultation is free of charge
+                      {String(
+                        section.content_json?.promo_title ||
+                          "Your first consultation is free of charge"
+                      )}
                     </h3>
                     <p className="text-sm text-[#181C12]/80">
-                      Book a consultation today. We&apos;d love to give you a reason to smile more ;)
+                      {String(
+                        section.content_json?.promo_description ||
+                          "Book a consultation today. We'd love to give you a reason to smile more ;)"
+                      )}
                     </p>
                   </div>
                 </RevealBlock>
@@ -380,13 +404,15 @@ export function HomepageRenderer({
                     <p className="text-sm sm:text-base text-[#52525b]">{section.description}</p>
                   )}
 
-                  <DentixButton
-                    href={section.cta_primary_href === "/treatments" ? "/services" : section.cta_primary_href || "/services"}
-                    variant="olive"
-                    size="md"
-                  >
-                    {section.cta_primary_label || "All Services"}
-                  </DentixButton>
+                  <div className="hidden lg:block">
+                    <DentixButton
+                      href={section.cta_primary_href === "/treatments" ? "/services" : section.cta_primary_href || "/services"}
+                      variant="olive"
+                      size="md"
+                    >
+                      {section.cta_primary_label || "All Services"}
+                    </DentixButton>
+                  </div>
                 </div>
 
                 {/* Right Column (~70%): Sticky-Stacking Wide Horizontal Cards */}
@@ -450,33 +476,30 @@ export function HomepageRenderer({
                       </motion.div>
                     ))
                   )}
+
+                  <div className="lg:hidden pt-2 flex justify-center">
+                    <DentixButton
+                      href={section.cta_primary_href === "/treatments" ? "/services" : section.cta_primary_href || "/services"}
+                      variant="olive"
+                      size="md"
+                      className="w-full"
+                    >
+                      {section.cta_primary_label || "All Services"}
+                    </DentixButton>
+                  </div>
                 </div>
               </div>
             </section>
           );
         }
 
-        /* 4. FEATURED OLIVE TESTIMONIAL + 3 VALUE CARDS */
+        /* 4. FEATURED OLIVE TESTIMONIAL (Value cards moved below Our Team) */
         if (section.section_key === "benefits") {
-          const features = section.content_json?.features || [
-            {
-              title: "Clear Plans, Clear Costs",
-              description: "Transparent treatment options and timelines before we begin.",
-            },
-            {
-              title: "Gentle, Anxiety-Free Care",
-              description: "Calm, unhurried appointments built around your comfort.",
-            },
-            {
-              title: "Premium Safe Materials",
-              description: "Biocompatible implants, ceramics, and digital diagnostics.",
-            },
-          ];
           const featuredTestimonial =
             testimonials.find((t) => t.is_featured) || testimonials[0];
 
           return (
-            <section key={section.id} className="space-y-3">
+            <section key={section.id}>
               {/* Featured #C7EF54 Testimonial Card */}
               <div className="rounded-[24px] bg-[#C7EF54] text-[#181C12] p-6 sm:p-10 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
                 <div className="lg:col-span-5 relative">
@@ -503,7 +526,7 @@ export function HomepageRenderer({
                       />
                     )}
                   </div>
-                  <div className="absolute bottom-4 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full bg-black/65 text-white backdrop-blur-md text-xs font-semibold whitespace-nowrap">
+                  <div className="absolute bottom-4 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full bg-white/25 backdrop-blur-xl border border-white/35 text-white shadow-[0_8px_24px_rgba(0,0,0,0.16)] text-xs font-semibold whitespace-nowrap">
                     {section.eyebrow || "Top Multi-Speciality Dental Clinic"}
                   </div>
                 </div>
@@ -529,120 +552,202 @@ export function HomepageRenderer({
                   )}
                 </div>
               </div>
-
-              {/* 3-Column White Value Cards on #f5f5f5 */}
-              <StaggerContainer className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                {features.slice(0, 3).map((feat, idx) => (
-                  <StaggerCard
-                    key={idx}
-                    className="rounded-[24px] bg-white p-7 sm:p-8 space-y-4 border border-[#e5e7eb]/60"
-                  >
-                    <div className="w-10 h-10 rounded-full bg-[#eef4e2] border-4 border-[#f6f9f0] text-[#5b7a12] flex items-center justify-center">
-                      <Award className="w-4 h-4" />
-                    </div>
-                    <h3 className="text-xl font-semibold text-[#111111]">{feat.title}</h3>
-                    <p className="text-sm text-[#52525b] leading-relaxed">{feat.description}</p>
-                  </StaggerCard>
-                ))}
-              </StaggerContainer>
             </section>
           );
         }
 
-        /* 5. MEET OUR DENTAL EXPERTS (Max 3 doctors ticked show_on_home) */
+        /* 5. MEET OUR DENTAL EXPERTS (Max 3 doctors ticked show_on_home) + 3 VALUE CARDS BELOW */
         if (section.section_key === "doctors") {
           const homeDoctors = doctors.filter((d) => d.show_on_home !== false).slice(0, 3);
+          const benefitsSection = visibleSections.find((s) => s.section_key === "benefits");
+          const valueFeatures = benefitsSection?.content_json?.features || [
+            {
+              title: "Clear Plans, Clear Costs",
+              description: "Transparent treatment options and timelines before we begin.",
+            },
+            {
+              title: "Gentle, Anxiety-Free Care",
+              description: "Calm, unhurried appointments built around your comfort.",
+            },
+            {
+              title: "Premium Safe Materials",
+              description: "Biocompatible implants, ceramics, and digital diagnostics.",
+            },
+          ];
+
           return (
-            <section
-              key={section.id}
-              className="rounded-[24px] bg-white p-6 sm:p-8 lg:p-10 space-y-6"
-            >
-              <RevealBlock className="text-center max-w-2xl mx-auto space-y-2">
-                <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#f5f5f5] text-xs font-semibold text-[#111111]">
-                  <span className="w-2 h-2 rounded-full bg-[#C7EF54]" />
-                  <span>{section.eyebrow || "Our Team"}</span>
-                </span>
-                <h2 className="text-3xl sm:text-4xl lg:text-[42px] font-semibold tracking-[-0.03em] text-[#111111]">
-                  {section.title || "Meet Our Dental Experts"}
-                </h2>
-              </RevealBlock>
+            <div key={section.id} className="space-y-3">
+              <section className="rounded-[24px] bg-white p-6 sm:p-8 lg:p-10 space-y-6">
+                <RevealBlock className="text-center max-w-2xl mx-auto space-y-2">
+                  <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#f5f5f5] text-xs font-semibold text-[#111111]">
+                    <span className="w-2 h-2 rounded-full bg-[#C7EF54]" />
+                    <span>{section.eyebrow || "Our Team"}</span>
+                  </span>
+                  <h2 className="text-3xl sm:text-4xl lg:text-[42px] font-semibold tracking-[-0.03em] text-[#111111]">
+                    {section.title || "Meet Our Dental Experts"}
+                  </h2>
+                </RevealBlock>
 
-              {homeDoctors.length === 0 ? (
-                <div className="rounded-[24px] border border-dashed border-[#e5e7eb] bg-[#f5f5f5] p-12 text-center">
-                  <p className="font-semibold text-[#111111]">No specialists selected for homepage</p>
-                  <p className="text-sm text-[#52525b] mt-1">
-                    Add doctors and tick &quot;Show on Homepage&quot; in Admin → Doctors.
-                  </p>
-                </div>
-              ) : (
-                <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-[1120px] mx-auto">
-                  {homeDoctors.map((doc) => {
-                    const docWaMsg = renderWhatsAppTemplate(
-                      `Hello {{clinic_name}}, I would like to book an appointment with {{doctor_name}}.`,
-                      { clinic_name: settings.clinic_name, doctor_name: doc.name }
-                    );
-                    const docWaUrl =
-                      doc.whatsapp_enabled && whatsapp.is_enabled && waTargetPhone
-                        ? buildWhatsAppClickToChatUrl(waTargetPhone, docWaMsg)
-                        : null;
+                {homeDoctors.length === 0 ? (
+                  <div className="rounded-[24px] border border-dashed border-[#e5e7eb] bg-[#f5f5f5] p-12 text-center">
+                    <p className="font-semibold text-[#111111]">No specialists selected for homepage</p>
+                    <p className="text-sm text-[#52525b] mt-1">
+                      Add doctors and tick &quot;Show on Homepage&quot; in Admin → Doctors.
+                    </p>
+                  </div>
+                ) : (
+                  <>
+                    {/* Mobile Horizontal Swipeable Doctor Carousel (Arrows centered on portrait image) */}
+                    <MobileCarousel arrowTopClass="top-[38%]">
+                      {homeDoctors.map((doc) => {
+                        const docWaMsg = renderWhatsAppTemplate(
+                          `Hello {{clinic_name}}, I would like to book an appointment with {{doctor_name}}.`,
+                          { clinic_name: settings.clinic_name, doctor_name: doc.name }
+                        );
+                        const docWaUrl =
+                          doc.whatsapp_enabled && whatsapp.is_enabled && waTargetPhone
+                            ? buildWhatsAppClickToChatUrl(waTargetPhone, docWaMsg)
+                            : null;
 
-                    return (
-                      <StaggerCard key={doc.id} className="group flex flex-col justify-between h-full gap-4">
-                        <Link href={`/dentists/${doc.slug}`} className="flex-1 flex flex-col gap-4">
-                          <div className="rounded-[20px] overflow-hidden aspect-[3/4] bg-[#f5f5f5]">
-                            {doc.image_url ? (
-                              <img
-                                src={getOptimizedCloudinaryUrl(doc.image_url, { width: 800 })}
-                                alt={doc.name}
-                                className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
-                                loading="lazy"
-                              />
-                            ) : (
-                              <div className="w-full h-full flex items-center justify-center text-sm text-[#52525b]">
-                                No portrait uploaded
+                        return (
+                          <div key={doc.id} className="group flex flex-col justify-between h-full gap-4">
+                            <Link href={`/dentists/${doc.slug}`} className="flex-1 flex flex-col gap-4">
+                              <div className="rounded-[20px] overflow-hidden aspect-[3/4] bg-[#f5f5f5]">
+                                {doc.image_url ? (
+                                  <img
+                                    src={getOptimizedCloudinaryUrl(doc.image_url, { width: 800 })}
+                                    alt={doc.name}
+                                    className="w-full h-full object-cover object-top"
+                                    loading="lazy"
+                                  />
+                                ) : (
+                                  <div className="w-full h-full flex items-center justify-center text-sm text-[#52525b]">
+                                    No portrait uploaded
+                                  </div>
+                                )}
                               </div>
+                              <div className="flex items-start justify-between gap-3 px-1">
+                                <div>
+                                  <h3 className="text-lg font-semibold text-[#111111]">{doc.name}</h3>
+                                  <p className="text-xs text-[#52525b]">
+                                    {doc.specialization} · {doc.qualification}
+                                  </p>
+                                </div>
+                                <span
+                                  aria-hidden="true"
+                                  className="w-10 h-10 rounded-full border border-[#e5e7eb] flex items-center justify-center text-[#111111] shrink-0"
+                                >
+                                  <ArrowUpRight className="w-4 h-4" />
+                                </span>
+                              </div>
+                            </Link>
+                            {docWaUrl && (
+                              <a
+                                href={docWaUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5b7a12] hover:underline px-1"
+                              >
+                                <MessageCircle className="w-3.5 h-3.5" />
+                                <span>WhatsApp Appointment</span>
+                              </a>
                             )}
                           </div>
+                        );
+                      })}
+                    </MobileCarousel>
 
-                          <div className="flex items-start justify-between gap-3 px-1">
-                            <div>
-                              <h3 className="text-lg font-semibold text-[#111111]">{doc.name}</h3>
-                              <p className="text-xs sm:text-sm text-[#52525b]">
-                                {doc.specialization} · {doc.qualification}
-                              </p>
-                            </div>
-                            <span
-                              aria-hidden="true"
-                              className="w-10 h-10 rounded-full border border-[#e5e7eb] flex items-center justify-center text-[#111111] group-hover:bg-[#C7EF54] group-hover:border-[#C7EF54] transition-colors shrink-0"
-                            >
-                              <ArrowUpRight className="w-4 h-4" />
-                            </span>
-                          </div>
-                        </Link>
+                    {/* Desktop 3-Column Doctor Grid */}
+                    <StaggerContainer className="hidden md:grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-[1120px] mx-auto">
+                      {homeDoctors.map((doc) => {
+                        const docWaMsg = renderWhatsAppTemplate(
+                          `Hello {{clinic_name}}, I would like to book an appointment with {{doctor_name}}.`,
+                          { clinic_name: settings.clinic_name, doctor_name: doc.name }
+                        );
+                        const docWaUrl =
+                          doc.whatsapp_enabled && whatsapp.is_enabled && waTargetPhone
+                            ? buildWhatsAppClickToChatUrl(waTargetPhone, docWaMsg)
+                            : null;
 
-                        {docWaUrl && (
-                          <a
-                            href={docWaUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5b7a12] hover:underline px-1"
-                          >
-                            <MessageCircle className="w-3.5 h-3.5" />
-                            <span>WhatsApp Appointment</span>
-                          </a>
-                        )}
-                      </StaggerCard>
-                    );
-                  })}
-                </StaggerContainer>
-              )}
+                        return (
+                          <StaggerCard key={doc.id} className="group flex flex-col justify-between h-full gap-4">
+                            <Link href={`/dentists/${doc.slug}`} className="flex-1 flex flex-col gap-4">
+                              <div className="rounded-[20px] overflow-hidden aspect-[3/4] bg-[#f5f5f5]">
+                                {doc.image_url ? (
+                                  <img
+                                    src={getOptimizedCloudinaryUrl(doc.image_url, { width: 800 })}
+                                    alt={doc.name}
+                                    className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
+                                    loading="lazy"
+                                  />
+                                ) : (
+                                  <div className="w-full h-full flex items-center justify-center text-sm text-[#52525b]">
+                                    No portrait uploaded
+                                  </div>
+                                )}
+                              </div>
 
-              <div className="pt-4 text-center">
-                <DentixButton href="/dentists" variant="olive" size="md">
-                  {section.cta_primary_label || "Our Specialists"}
-                </DentixButton>
-              </div>
-            </section>
+                              <div className="flex items-start justify-between gap-3 px-1">
+                                <div>
+                                  <h3 className="text-lg font-semibold text-[#111111]">{doc.name}</h3>
+                                  <p className="text-xs sm:text-sm text-[#52525b]">
+                                    {doc.specialization} · {doc.qualification}
+                                  </p>
+                                </div>
+                                <span
+                                  aria-hidden="true"
+                                  className="w-10 h-10 rounded-full border border-[#e5e7eb] flex items-center justify-center text-[#111111] group-hover:bg-[#C7EF54] group-hover:border-[#C7EF54] transition-colors shrink-0"
+                                >
+                                  <ArrowUpRight className="w-4 h-4" />
+                                </span>
+                              </div>
+                            </Link>
+
+                            {docWaUrl && (
+                              <a
+                                href={docWaUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5b7a12] hover:underline px-1"
+                              >
+                                <MessageCircle className="w-3.5 h-3.5" />
+                                <span>WhatsApp Appointment</span>
+                              </a>
+                            )}
+                          </StaggerCard>
+                        );
+                      })}
+                    </StaggerContainer>
+                  </>
+                )}
+
+                <div className="pt-4 text-center">
+                  <DentixButton href="/dentists" variant="olive" size="md">
+                    {section.cta_primary_label || "Our Specialists"}
+                  </DentixButton>
+                </div>
+              </section>
+
+              {/* 3-Column White Value Cards below Our Team (Mobile: Icon + Title row at top, Description below) */}
+              <StaggerContainer className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                {valueFeatures.slice(0, 3).map((feat, idx) => (
+                  <StaggerCard
+                    key={idx}
+                    className="rounded-[24px] bg-white p-6 sm:p-8 space-y-3 md:space-y-4 border border-[#e5e7eb]/60"
+                  >
+                    <div className="flex items-center gap-3 md:flex-col md:items-start md:gap-4">
+                      <div className="w-10 h-10 rounded-full bg-[#eef4e2] border-4 border-[#f6f9f0] text-[#5b7a12] flex items-center justify-center shrink-0">
+                        <Award className="w-4 h-4" />
+                      </div>
+                      <h3 className="text-lg sm:text-xl font-semibold text-[#111111]">
+                        {feat.title}
+                      </h3>
+                    </div>
+                    <p className="text-sm text-[#52525b] leading-relaxed">{feat.description}</p>
+                  </StaggerCard>
+                ))}
+              </StaggerContainer>
+            </div>
           );
         }
 
@@ -731,7 +836,25 @@ export function HomepageRenderer({
               <h2 className="text-2xl sm:text-3xl font-semibold text-[#111111]">
                 {section.title || "Trusted by Our Patients"}
               </h2>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+
+              {/* Mobile Horizontal Swipeable Testimonials */}
+              <MobileCarousel>
+                {testimonials.map((t) => (
+                  <div
+                    key={t.id}
+                    className="rounded-[20px] bg-[#f5f5f5] p-6 flex flex-col justify-between gap-4 h-full"
+                  >
+                    <p className="text-sm text-[#111111] leading-relaxed">“{t.review_content}”</p>
+                    <div className="text-xs font-semibold text-[#52525b]">
+                      {t.patient_name}
+                      {t.treatment_name ? ` · ${t.treatment_name}` : ""}
+                    </div>
+                  </div>
+                ))}
+              </MobileCarousel>
+
+              {/* Desktop 3-Column Testimonials */}
+              <div className="hidden md:grid md:grid-cols-3 gap-5">
                 {testimonials.map((t) => (
                   <div
                     key={t.id}

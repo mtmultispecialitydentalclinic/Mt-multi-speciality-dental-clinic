@@ -94,23 +94,25 @@ export function DentixButton({
     </motion.span>
   );
 
+  const wrapperClass = className.includes("w-full") ? "block w-full" : "inline-block";
+
   if (href) {
     if (external) {
       return (
-        <a href={href} target="_blank" rel="noopener noreferrer" className="inline-block">
+        <a href={href} target="_blank" rel="noopener noreferrer" className={wrapperClass}>
           {innerContent}
         </a>
       );
     }
     return (
-      <Link href={href} className="inline-block">
+      <Link href={href} className={wrapperClass}>
         {innerContent}
       </Link>
     );
   }
 
   return (
-    <button type={type} onClick={onClick} disabled={disabled} className="inline-block">
+    <button type={type} onClick={onClick} disabled={disabled} className={wrapperClass}>
       {innerContent}
     </button>
   );

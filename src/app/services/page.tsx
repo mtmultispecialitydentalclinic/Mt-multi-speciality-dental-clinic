@@ -34,74 +34,78 @@ async function ServicesContent() {
       whatsapp={whatsapp}
     >
       <div className="flex flex-col w-full px-3 gap-3 pb-3 pt-2 bg-[#f5f5f5]">
-        {/* Header Card */}
-        <section className="rounded-[24px] bg-white p-8 sm:p-12 lg:p-16 space-y-6">
-          <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#f5f5f5] text-xs font-semibold text-[#181C12]">
-            <span className="w-2 h-2 rounded-full bg-[#C7EF54]" />
-            <span>Our Services</span>
-          </span>
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-            <h1 className="text-4xl sm:text-5xl lg:text-[56px] font-semibold tracking-[-0.03em] text-[#181C12]">
+        {/* Single White Card: Centered Header + 2-Column Service Cards + Bottom Book Online */}
+        <section className="rounded-[24px] bg-white p-5 sm:p-10 lg:p-14 space-y-8 sm:space-y-10">
+          <div className="text-center max-w-2xl mx-auto space-y-3 pt-2">
+            <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#f5f5f5] text-xs font-semibold text-[#181C12]">
+              <span className="w-2 h-2 rounded-full bg-[#4A5E00]" />
+              <span>Our Services</span>
+            </span>
+            <h1 className="text-3xl sm:text-5xl lg:text-[56px] font-semibold tracking-[-0.03em] leading-[1.08] text-[#181C12]">
               Premium Dental Treatment
             </h1>
-            <DentixButton href="/book" variant="olive" size="lg">
+          </div>
+
+          {treatments.length === 0 ? (
+            <div className="rounded-[24px] bg-[#f5f5f5] border border-dashed border-[#e5e7eb] p-14 text-center">
+              <Stethoscope className="w-10 h-10 text-[#4A5E00]/60 mx-auto mb-3" />
+              <p className="font-semibold text-[#181C12]">No services added yet</p>
+              <p className="text-sm text-[#52525b] mt-1">
+                Add services from Admin → Services to list them here.
+              </p>
+            </div>
+          ) : (
+            <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+              {treatments.map((t) => {
+                const cardImg = t.banner_image_url || t.image_url;
+                return (
+                  <StaggerCard
+                    key={t.id}
+                    className="group relative rounded-[20px] sm:rounded-[24px] overflow-hidden aspect-[858/622] flex flex-col justify-between p-5 sm:p-8 bg-[#1e261f]"
+                  >
+                    <Link href={`/services/${t.slug}`} className="absolute inset-0 z-0">
+                      {cardImg ? (
+                        <img
+                          src={getOptimizedCloudinaryUrl(cardImg, { width: 1200 })}
+                          alt={t.name}
+                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#2a362c] to-[#1a221b]">
+                          <Sparkles className="w-10 h-10 text-white/30" />
+                        </div>
+                      )}
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
+                    </Link>
+
+                    <div className="relative z-10 flex justify-end">
+                      <Link
+                        href={`/services/${t.slug}`}
+                        aria-label={t.name}
+                        className="w-11 h-11 rounded-full border border-white/55 bg-white/15 backdrop-blur-md text-white flex items-center justify-center group-hover:bg-[#C7EF54] group-hover:text-[#181C12] group-hover:border-[#C7EF54] transition-colors"
+                      >
+                        <ArrowUpRight className="w-4 h-4" />
+                      </Link>
+                    </div>
+
+                    <div className="relative z-10 space-y-1.5 text-white pointer-events-none">
+                      <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight">{t.name}</h2>
+                      <p className="text-xs sm:text-sm text-white/85 max-w-md line-clamp-2">
+                        {t.short_description}
+                      </p>
+                    </div>
+                  </StaggerCard>
+                );
+              })}
+            </StaggerContainer>
+          )}
+
+          <div className="pt-2 flex justify-center">
+            <DentixButton href="/book" variant="olive" size="lg" className="w-full sm:w-auto">
               Book Online
             </DentixButton>
           </div>
         </section>
-
-        {/* 2-Column Big Service Cards */}
-        {treatments.length === 0 ? (
-          <div className="rounded-[24px] bg-white border border-dashed border-[#e5e7eb] p-14 text-center">
-            <Stethoscope className="w-10 h-10 text-[#4A5E00]/60 mx-auto mb-3" />
-            <p className="font-semibold text-[#181C12]">No services added yet</p>
-            <p className="text-sm text-[#52525b] mt-1">
-              Add services from Admin → Services to list them here.
-            </p>
-          </div>
-        ) : (
-          <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {treatments.map((t) => {
-              const cardImg = t.banner_image_url || t.image_url;
-              return (
-                <StaggerCard
-                  key={t.id}
-                  className="group relative rounded-[24px] overflow-hidden aspect-[858/622] flex flex-col justify-between p-6 sm:p-9 bg-[#1e261f]"
-                >
-                  <Link href={`/services/${t.slug}`} className="absolute inset-0 z-0">
-                    {cardImg ? (
-                      <img
-                        src={getOptimizedCloudinaryUrl(cardImg, { width: 1200 })}
-                        alt={t.name}
-                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#2a362c] to-[#1a221b]">
-                        <Sparkles className="w-10 h-10 text-white/30" />
-                      </div>
-                    )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/50 " />
-                  </Link>
-
-                  <div className="relative z-10 flex justify-end">
-                    <Link
-                      href={`/services/${t.slug}`}
-                      aria-label={t.name}
-                      className="w-10 h-10 rounded-full bg-white text-[#181C12] flex items-center justify-center group-hover:bg-[#C7EF54] transition-colors"
-                    >
-                      <ArrowUpRight className="w-4 h-4" />
-                    </Link>
-                  </div>
-
-                  <div className="relative z-10 space-y-2 text-white pointer-events-none">
-                    <h2 className="text-2xl sm:text-3xl font-semibold">{t.name}</h2>
-                    <p className="text-sm text-white/85 max-w-md">{t.short_description}</p>
-                  </div>
-                </StaggerCard>
-              );
-            })}
-          </StaggerContainer>
-        )}
 
         {/* Case Studies Section (Matching Dentix /services) */}
         {caseStudies.length > 0 && (

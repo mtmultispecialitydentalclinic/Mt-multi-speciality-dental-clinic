@@ -181,24 +181,13 @@ export function AppointmentBookingForm({
   const today = new Date().toISOString().split("T")[0];
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="rounded-3xl bg-white border border-[#E5E8EC] p-6 sm:p-10 shadow-[0_14px_40px_rgba(20,23,26,0.05)] space-y-6"
-    >
-      <div className="space-y-1">
-        <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-[#F3FCE3] text-[#5A8F00]">
-          Online Appointment Request
-        </span>
-        <h2 className="text-2xl sm:text-3xl font-bold text-[#1F2428] tracking-tight">
-          Reserve Your Consultation
-        </h2>
-        {selectedDoctor && (
-          <p className="text-sm text-[#5C6570]">
-            Booking with <span className="font-semibold text-[#1F2428]">{selectedDoctor.name}</span>{" "}
-            ({selectedDoctor.specialization})
-          </p>
-        )}
-      </div>
+    <form onSubmit={handleSubmit} className="space-y-5">
+      {selectedDoctor && (
+        <p className="text-sm text-[#5C6570]">
+          Booking with <span className="font-semibold text-[#1F2428]">{selectedDoctor.name}</span>{" "}
+          ({selectedDoctor.specialization})
+        </p>
+      )}
 
       {error && (
         <div className="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium">
@@ -206,7 +195,7 @@ export function AppointmentBookingForm({
         </div>
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
         <label className="block space-y-2">
           <span className="text-sm font-semibold text-[#1F2428] flex items-center gap-2">
             <User className="w-4 h-4 text-[#5A8F00]" />

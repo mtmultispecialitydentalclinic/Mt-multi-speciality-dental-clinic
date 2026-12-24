@@ -11,6 +11,7 @@ import {
   StaggerContainer,
 } from "@/components/ui/MotionPrimitives";
 import { getOptimizedCloudinaryUrl } from "@/lib/cloudinary-url";
+import { MobileCarousel } from "@/components/ui/MobileCarousel";
 import { HowWeWorkAccordion, type HowWeWorkStep } from "@/components/about/HowWeWorkAccordion";
 import { ArrowUpRight, Star } from "lucide-react";
 
@@ -40,7 +41,7 @@ async function AboutContent() {
     >
       <div className="flex flex-col w-full px-3 gap-3 pb-3 pt-2 bg-[#f5f5f5]">
         {/* 1. Rounded Hero */}
-        <section className="relative w-full rounded-[20px] sm:rounded-[24px] overflow-hidden aspect-[3/4] sm:aspect-auto sm:min-h-[590px] lg:min-h-[620px] flex flex-col justify-end p-5 sm:p-12 lg:p-16 bg-[#1e261f]">
+        <section className="relative w-full rounded-[20px] sm:rounded-[24px] overflow-hidden aspect-[3/4] sm:aspect-auto sm:min-h-[590px] lg:min-h-[620px] flex flex-col justify-end items-center text-center p-6 sm:p-12 lg:p-16 bg-[#1e261f]">
           <img
             src={
               intro?.image_url
@@ -50,13 +51,13 @@ async function AboutContent() {
             alt={settings.clinic_name}
             className="absolute inset-0 w-full h-full object-cover object-center"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/55 " />
-          <div className="relative z-10 space-y-2 sm:space-y-3 max-w-2xl text-white">
-            <span className="inline-flex items-center gap-2 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-white/15 backdrop-blur-md text-[11px] sm:text-xs font-semibold">
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent" />
+          <div className="relative z-10 space-y-2.5 sm:space-y-3 max-w-2xl mx-auto text-white flex flex-col items-center">
+            <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md text-[11px] sm:text-xs font-semibold">
               <span className="w-2 h-2 rounded-full bg-[#C7EF54]" />
               <span>{intro?.eyebrow || "Our Clinic"}</span>
             </span>
-            <h1 className="text-3xl sm:text-5xl lg:text-[56px] font-semibold tracking-[-0.03em]">
+            <h1 className="text-3xl sm:text-5xl lg:text-[56px] font-semibold tracking-[-0.03em] leading-[1.08]">
               {intro?.title || "20 Years Of Dental Excellence"}
             </h1>
           </div>
@@ -117,43 +118,83 @@ async function AboutContent() {
               Add specialists and tick &quot;Show on Homepage&quot; in Admin → Doctors.
             </div>
           ) : (
-            <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-[1120px] mx-auto">
-              {doctors
-                .filter((d) => d.show_on_home !== false)
-                .slice(0, 3)
-                .map((doc) => (
-                <StaggerCard key={doc.id} className="group space-y-4">
-                  <Link href={`/dentists/${doc.slug}`} className="block space-y-4">
-                    <div className="rounded-[20px] overflow-hidden aspect-[3/4] bg-[#f5f5f5]">
-                      {doc.image_url ? (
-                        <img
-                          src={getOptimizedCloudinaryUrl(doc.image_url, { width: 800 })}
-                          alt={doc.name}
-                          className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
-                          loading="lazy"
-                        />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center text-sm text-[#52525b]">
-                          No portrait
+            <>
+              <MobileCarousel arrowTopClass="top-[40%]">
+                {doctors
+                  .filter((d) => d.show_on_home !== false)
+                  .slice(0, 3)
+                  .map((doc) => (
+                    <div key={doc.id} className="group space-y-4">
+                      <Link href={`/dentists/${doc.slug}`} className="block space-y-4">
+                        <div className="rounded-[20px] overflow-hidden aspect-[3/4] bg-[#f5f5f5]">
+                          {doc.image_url ? (
+                            <img
+                              src={getOptimizedCloudinaryUrl(doc.image_url, { width: 800 })}
+                              alt={doc.name}
+                              className="w-full h-full object-cover object-top"
+                              loading="lazy"
+                            />
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center text-sm text-[#52525b]">
+                              No portrait
+                            </div>
+                          )}
                         </div>
-                      )}
+                        <div className="flex items-center justify-between gap-3 px-1">
+                          <div>
+                            <h3 className="text-lg font-semibold text-[#181C12]">{doc.name}</h3>
+                            <p className="text-xs text-[#52525b]">{doc.specialization}</p>
+                          </div>
+                          <span
+                            aria-hidden="true"
+                            className="w-10 h-10 rounded-full border border-[#e5e7eb] flex items-center justify-center text-[#181C12] shrink-0"
+                          >
+                            <ArrowUpRight className="w-4 h-4" />
+                          </span>
+                        </div>
+                      </Link>
                     </div>
-                    <div className="flex items-center justify-between gap-3 px-1">
-                      <div>
-                        <h3 className="text-lg font-semibold text-[#181C12]">{doc.name}</h3>
-                        <p className="text-xs sm:text-sm text-[#52525b]">{doc.specialization}</p>
+                  ))}
+              </MobileCarousel>
+
+              <StaggerContainer className="hidden md:grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-[1120px] mx-auto">
+                {doctors
+                  .filter((d) => d.show_on_home !== false)
+                  .slice(0, 3)
+                  .map((doc) => (
+                  <StaggerCard key={doc.id} className="group space-y-4">
+                    <Link href={`/dentists/${doc.slug}`} className="block space-y-4">
+                      <div className="rounded-[20px] overflow-hidden aspect-[3/4] bg-[#f5f5f5]">
+                        {doc.image_url ? (
+                          <img
+                            src={getOptimizedCloudinaryUrl(doc.image_url, { width: 800 })}
+                            alt={doc.name}
+                            className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
+                            loading="lazy"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center text-sm text-[#52525b]">
+                            No portrait
+                          </div>
+                        )}
                       </div>
-                      <span
-                        aria-hidden="true"
-                        className="w-10 h-10 rounded-full border border-[#e5e7eb] flex items-center justify-center text-[#181C12] group-hover:bg-[#C7EF54] group-hover:border-[#B3DC3E] transition-colors shrink-0"
-                      >
-                        <ArrowUpRight className="w-4 h-4" />
-                      </span>
-                    </div>
-                  </Link>
-                </StaggerCard>
-              ))}
-            </StaggerContainer>
+                      <div className="flex items-center justify-between gap-3 px-1">
+                        <div>
+                          <h3 className="text-lg font-semibold text-[#181C12]">{doc.name}</h3>
+                          <p className="text-xs sm:text-sm text-[#52525b]">{doc.specialization}</p>
+                        </div>
+                        <span
+                          aria-hidden="true"
+                          className="w-10 h-10 rounded-full border border-[#e5e7eb] flex items-center justify-center text-[#181C12] group-hover:bg-[#C7EF54] group-hover:border-[#B3DC3E] transition-colors shrink-0"
+                        >
+                          <ArrowUpRight className="w-4 h-4" />
+                        </span>
+                      </div>
+                    </Link>
+                  </StaggerCard>
+                ))}
+              </StaggerContainer>
+            </>
           )}
         </section>
 
