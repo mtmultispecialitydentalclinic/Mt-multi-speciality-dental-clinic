@@ -6,7 +6,32 @@ import { AppointmentBookingForm } from "@/components/booking/AppointmentBookingF
 import { DentixButton } from "@/components/ui/MotionPrimitives";
 import { getOptimizedCloudinaryUrl } from "@/lib/cloudinary-url";
 import { buildWhatsAppClickToChatUrl } from "@/lib/whatsapp";
-import { ChevronRight, Clock, Mail, MapPin, MessageCircle, Phone, Star } from "lucide-react";
+import { ChevronRight, Clock, ExternalLink, Mail, MapPin, MessageCircle, Phone, Star } from "lucide-react";
+
+function resolveGoogleMapsEmbedUrl(
+  embedInput?: string | null,
+  mapsUrl?: string | null,
+  address?: string | null,
+  clinicName?: string | null
+): string | null {
+  const raw = (embedInput || "").trim();
+  if (raw) {
+    // Handle case where admin pasted a full <iframe src="..."> snippet
+    const iframeMatch = /src=["']([^"']+)["']/i.exec(raw);
+    if (iframeMatch?.[1]) return iframeMatch[1];
+    if (raw.startsWith("http://") || raw.startsWith("https://")) {
+      if (raw.includes("/maps/embed") || raw.includes("output=embed")) return raw;
+      return `https://www.google.com/maps?q=${encodeURIComponent(raw)}&output=embed`;
+    }
+  }
+  const fallbackQuery = address || clinicName;
+  if (mapsUrl || fallbackQuery) {
+    return `https://www.google.com/maps?q=${encodeURIComponent(
+      fallbackQuery || mapsUrl || ""
+    )}&output=embed`;
+  }
+  return null;
+}
 
 export const metadata: Metadata = {
   title: "Book Online",
@@ -55,9 +80,9 @@ async function BookContent({
             alt={bookHero?.title || "Book Online"}
             className="absolute inset-0 w-full h-full object-cover object-center"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent" />
+          <div className="absolute inset-0 " />
           <div className="relative z-10">
-            <h1 className="text-4xl sm:text-5xl lg:text-[60px] font-semibold tracking-[-0.03em] text-white">
+            <h1 className="text-4xl sm:text-5xl lg:text-[60px] font-semibold tracking-[-0.03em] text-black">
               {bookHero?.title || "Book Online"}
             </h1>
           </div>
@@ -88,115 +113,140 @@ async function BookContent({
             />
           </div>
 
-          <div className="lg:col-span-5 rounded-[24px] bg-white p-6 sm:p-10 space-y-6">
-            <div className="space-y-1">
-              <h2 className="text-2xl sm:text-3xl font-semibold text-[#181C12]">
-                Contact Info
-              </h2>
-              <p className="text-sm text-[#52525b]">
-                Don&apos;t hesitate to reach out, we&apos;ll answer all questions.
-              </p>
+          <div className="lg:col-span-5 space-y-3">
+            <div className="rounded-[24px] bg-white p-6 sm:p-10 space-y-6">
+              <div className="space-y-1">
+                <h2 className="text-2xl sm:text-3xl font-semibold text-[#181C12]">
+                  Contact Info
+                </h2>
+                <p className="text-sm text-[#52525b]">
+                  Don&apos;t hesitate to reach out, we&apos;ll answer all questions.
+                </p>
+              </div>
+
+              <div className="divide-y divide-[#e5e7eb]">
+                <div className="py-4 flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-3.5">
+                    <span className="w-10 h-10 rounded-full bg-[#F6FBE0] text-[#4A5E00] flex items-center justify-center shrink-0">
+                      <Phone className="w-4 h-4" />
+                    </span>
+                    <div>
+                      <p className="text-xs text-[#52525b]">Phone number</p>
+                      <p className="text-sm font-semibold text-[#181C12]">
+                        {settings.primary_phone || "Configure in Admin Settings"}
+                      </p>
+                    </div>
+                  </div>
+                  {settings.primary_phone && (
+                    <a
+                      href={`tel:${settings.primary_phone}`}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#4A5E00] hover:underline"
+                    >
+                      <span>Call</span>
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    </a>
+                  )}
+                </div>
+
+                <div className="py-4 flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-3.5">
+                    <span className="w-10 h-10 rounded-full bg-[#F6FBE0] text-[#4A5E00] flex items-center justify-center shrink-0">
+                      <MapPin className="w-4 h-4" />
+                    </span>
+                    <div>
+                      <p className="text-xs text-[#52525b]">Address</p>
+                      <p className="text-sm font-semibold text-[#181C12]">
+                        {settings.address || "Configure address in Admin Settings"}
+                      </p>
+                    </div>
+                  </div>
+                  {settings.google_maps_url && (
+                    <a
+                      href={settings.google_maps_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#4A5E00] hover:underline shrink-0"
+                    >
+                      <span>See Map</span>
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    </a>
+                  )}
+                </div>
+
+                <div className="py-4 flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-3.5">
+                    <span className="w-10 h-10 rounded-full bg-[#F6FBE0] text-[#4A5E00] flex items-center justify-center shrink-0">
+                      <Mail className="w-4 h-4" />
+                    </span>
+                    <div>
+                      <p className="text-xs text-[#52525b]">Email & WhatsApp</p>
+                      <p className="text-sm font-semibold text-[#181C12]">
+                        {settings.email || "Configure email in Admin Settings"}
+                      </p>
+                    </div>
+                  </div>
+                  {waUrl && (
+                    <a
+                      href={waUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#4A5E00] hover:underline shrink-0"
+                    >
+                      <MessageCircle className="w-3.5 h-3.5" />
+                      <span>Chat</span>
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    </a>
+                  )}
+                </div>
+
+                <div className="pt-4 flex items-center gap-3.5">
+                  <span className="w-10 h-10 rounded-full bg-[#F6FBE0] text-[#4A5E00] flex items-center justify-center shrink-0">
+                    <Clock className="w-4 h-4" />
+                  </span>
+                  <div>
+                    <p className="text-xs text-[#52525b]">Working Hours</p>
+                    <p className="text-sm font-semibold text-[#181C12]">
+                      {settings.opening_hours || "Configure working hours in Admin Settings"}
+                    </p>
+                  </div>
+                </div>
+              </div>
             </div>
 
-            <div className="divide-y divide-[#e5e7eb]">
-              <div className="py-4 flex items-center justify-between gap-4">
-                <div className="flex items-center gap-3.5">
-                  <span className="w-10 h-10 rounded-full bg-[#F6FBE0] text-[#4A5E00] flex items-center justify-center shrink-0">
-                    <Phone className="w-4 h-4" />
-                  </span>
-                  <div>
-                    <p className="text-xs text-[#52525b]">Phone number</p>
-                    <p className="text-sm font-semibold text-[#181C12]">
-                      {settings.primary_phone || "Configure in Admin Settings"}
-                    </p>
-                  </div>
-                </div>
-                {settings.primary_phone && (
+            {(() => {
+              const mapSrc = resolveGoogleMapsEmbedUrl(
+                settings.google_maps_embed_url,
+                settings.google_maps_url,
+                settings.address,
+                settings.clinic_name
+              );
+              if (!mapSrc) return null;
+              const openMapsHref =
+                settings.google_maps_url ||
+                `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                  settings.address || settings.clinic_name
+                )}`;
+              return (
+                <div className="relative rounded-[24px] overflow-hidden bg-white border border-[#e5e7eb] h-[340px] sm:h-[360px]">
                   <a
-                    href={`tel:${settings.primary_phone}`}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#4A5E00] hover:underline"
-                  >
-                    <span>Call</span>
-                    <ChevronRight className="w-3.5 h-3.5" />
-                  </a>
-                )}
-              </div>
-
-              <div className="py-4 flex items-center justify-between gap-4">
-                <div className="flex items-center gap-3.5">
-                  <span className="w-10 h-10 rounded-full bg-[#F6FBE0] text-[#4A5E00] flex items-center justify-center shrink-0">
-                    <MapPin className="w-4 h-4" />
-                  </span>
-                  <div>
-                    <p className="text-xs text-[#52525b]">Address</p>
-                    <p className="text-sm font-semibold text-[#181C12]">
-                      {settings.address || "Configure address in Admin Settings"}
-                    </p>
-                  </div>
-                </div>
-                {settings.google_maps_url && (
-                  <a
-                    href={settings.google_maps_url}
+                    href={openMapsHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#4A5E00] hover:underline shrink-0"
+                    className="absolute top-3 left-3 z-10 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white text-[#1a73e8] text-xs font-semibold shadow-md border border-[#e5e7eb] hover:bg-[#f8fafc] transition-colors"
                   >
-                    <span>See Map</span>
-                    <ChevronRight className="w-3.5 h-3.5" />
+                    <span>Open in Maps</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
                   </a>
-                )}
-              </div>
-
-              <div className="py-4 flex items-center justify-between gap-4">
-                <div className="flex items-center gap-3.5">
-                  <span className="w-10 h-10 rounded-full bg-[#F6FBE0] text-[#4A5E00] flex items-center justify-center shrink-0">
-                    <Mail className="w-4 h-4" />
-                  </span>
-                  <div>
-                    <p className="text-xs text-[#52525b]">Email & WhatsApp</p>
-                    <p className="text-sm font-semibold text-[#181C12]">
-                      {settings.email || "Configure email in Admin Settings"}
-                    </p>
-                  </div>
+                  <iframe
+                    src={mapSrc}
+                    title="Clinic Location Map"
+                    className="w-full h-full border-0"
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                  />
                 </div>
-                {waUrl && (
-                  <a
-                    href={waUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#4A5E00] hover:underline shrink-0"
-                  >
-                    <MessageCircle className="w-3.5 h-3.5" />
-                    <span>Chat</span>
-                    <ChevronRight className="w-3.5 h-3.5" />
-                  </a>
-                )}
-              </div>
-
-              <div className="pt-4 flex items-center gap-3.5">
-                <span className="w-10 h-10 rounded-full bg-[#F6FBE0] text-[#4A5E00] flex items-center justify-center shrink-0">
-                  <Clock className="w-4 h-4" />
-                </span>
-                <div>
-                  <p className="text-xs text-[#52525b]">Working Hours</p>
-                  <p className="text-sm font-semibold text-[#181C12]">
-                    {settings.opening_hours || "Configure working hours in Admin Settings"}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {settings.google_maps_embed_url && (
-              <div className="rounded-2xl overflow-hidden border border-[#e5e7eb] h-56 mt-4">
-                <iframe
-                  src={settings.google_maps_embed_url}
-                  title="Clinic Location Map"
-                  className="w-full h-full border-0"
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                />
-              </div>
-            )}
+              );
+            })()}
           </div>
         </section>
 

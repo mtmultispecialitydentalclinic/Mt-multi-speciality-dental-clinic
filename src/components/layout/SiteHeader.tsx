@@ -118,17 +118,17 @@ export function SiteHeader({ settings, navigation }: SiteHeaderProps) {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label="Toggle navigation menu"
             aria-expanded={mobileOpen}
-            className="lg:hidden relative w-11 h-11 flex items-center justify-center text-[#181C12]"
+            className="lg:hidden relative w-10 h-10 flex items-center justify-center text-[#181C12]"
           >
             <motion.span
-              animate={mobileOpen ? { rotate: 45, y: 0 } : { rotate: 0, y: -5 }}
+              animate={mobileOpen ? { rotate: 45, y: 0 } : { rotate: 0, y: -3.5 }}
               transition={{ duration: 0.25, ease: DENTIX_EASE }}
-              className="absolute w-7 h-[2.5px] rounded-full bg-current"
+              className="absolute w-5 h-[2px] rounded-full bg-current"
             />
             <motion.span
-              animate={mobileOpen ? { rotate: -45, y: 0 } : { rotate: 0, y: 5 }}
+              animate={mobileOpen ? { rotate: -45, y: 0 } : { rotate: 0, y: 3.5 }}
               transition={{ duration: 0.25, ease: DENTIX_EASE }}
-              className="absolute w-7 h-[2.5px] rounded-full bg-current"
+              className="absolute w-5 h-[2px] rounded-full bg-current"
             />
           </button>
         </div>

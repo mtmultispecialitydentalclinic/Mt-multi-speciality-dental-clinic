@@ -31,7 +31,7 @@ async function DoctorsContent() {
       whatsapp={whatsapp}
     >
       <div className="flex flex-col w-full px-3 gap-3 pb-3 pt-3 bg-[#f5f5f5]">
-        <section className="relative w-full rounded-[20px] sm:rounded-[24px] overflow-hidden aspect-[3/4] sm:aspect-auto sm:min-h-[590px] lg:min-h-[620px] flex flex-col justify-end p-5 sm:p-12 lg:p-16 bg-[#1e261f]">
+        <section className="relative w-full rounded-[20px] sm:rounded-[24px] overflow-hidden aspect-[3/4] sm:aspect-auto sm:min-h-[590px] lg:min-h-[620px] flex flex-col justify-end items-center text-center p-6 sm:p-12 lg:p-16 bg-[#1e261f]">
           <img
             src={
               dentistsHero?.image_url
@@ -41,13 +41,13 @@ async function DoctorsContent() {
             alt={dentistsHero?.title || "Our Dentists"}
             className="absolute inset-0 w-full h-full object-cover object-center"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/35  " />
-          <div className="relative z-10 space-y-2 sm:space-y-3 text-white max-w-2xl">
-            <span className="inline-flex items-center gap-2 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-white/15 backdrop-blur-md text-[11px] sm:text-xs font-semibold">
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent" />
+          <div className="relative z-10 space-y-2.5 sm:space-y-3 text-white max-w-2xl mx-auto flex flex-col items-center">
+            <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md text-[11px] sm:text-xs font-semibold">
               <span className="w-2 h-2 rounded-full bg-[#C7EF54]" />
               <span>{dentistsHero?.eyebrow || "Our Dentists"}</span>
             </span>
-            <h1 className="text-3xl sm:text-5xl lg:text-[56px] font-semibold tracking-[-0.03em]">
+            <h1 className="text-3xl sm:text-5xl lg:text-[56px] font-semibold tracking-[-0.03em] leading-[1.08]">
               {dentistsHero?.title || "Meet The Team That Shapes Smiles"}
             </h1>
           </div>
