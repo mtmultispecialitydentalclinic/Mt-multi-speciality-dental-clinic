@@ -83,7 +83,7 @@ async function DoctorDetailContent({ slug }: { slug: string }) {
       doctors={doctors}
       whatsapp={whatsapp}
     >
-      <div className="flex flex-col w-full px-3 gap-3 pb-3 pt-2 bg-[#f5f5f5]">
+      <div className="flex flex-col w-full px-2 gap-2.5 pb-3 pt-2 bg-[#f5f5f5]">
         {/* Main Profile Card (Sticky Left Portrait + Scrolling Right Details) */}
         <section className="rounded-[24px] bg-white p-5 sm:p-10 lg:p-14 space-y-6">
           <Link

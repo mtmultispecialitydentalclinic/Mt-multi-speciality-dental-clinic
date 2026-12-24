@@ -49,7 +49,7 @@ async function ServiceDetailContent({
       doctors={doctors}
       whatsapp={whatsapp}
     >
-      <div className="flex flex-col w-full px-3 gap-3 pb-3 pt-2 bg-[#f5f5f5]">
+      <div className="flex flex-col w-full px-2 gap-2.5 pb-3 pt-2 bg-[#f5f5f5]">
         {/* 1. Dentix 50/50 Split Hero (858:622 Landscape Ratio) */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
           <div className="lg:col-span-6 rounded-[24px] overflow-hidden aspect-[858/622] bg-white">

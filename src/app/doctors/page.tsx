@@ -30,7 +30,7 @@ async function DoctorsContent() {
       doctors={doctors}
       whatsapp={whatsapp}
     >
-      <div className="flex flex-col w-full px-3 gap-3 pb-3 pt-3 bg-[#f5f5f5]">
+      <div className="flex flex-col w-full px-2 gap-2.5 pb-3 pt-2 bg-[#f5f5f5]">
         <section className="relative w-full rounded-[20px] sm:rounded-[24px] overflow-hidden aspect-[3/4] sm:aspect-auto sm:min-h-[590px] lg:min-h-[620px] flex flex-col justify-end items-center text-center p-6 sm:p-12 lg:p-16 bg-[#1e261f]">
           <img
             src={
@@ -54,9 +54,6 @@ async function DoctorsContent() {
         </section>
 
         <section className="rounded-[24px] bg-white p-6 sm:p-8 lg:p-10 space-y-6">
-          <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#111111] max-w-[1120px] mx-auto">
-            Meet The Hands That Transform Smiles
-          </h2>
 
           {doctors.length === 0 ? (
             <div className="rounded-[24px] border border-dashed border-[#e5e7eb] bg-[#f5f5f5] p-14 text-center">
@@ -67,7 +64,9 @@ async function DoctorsContent() {
             </div>
           ) : (
             <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-[1120px] mx-auto">
-              {doctors.map((doc) => {
+              {[...doctors]
+                .sort((a, b) => Number(b.show_on_home === true) - Number(a.show_on_home === true))
+                .map((doc) => {
                 const docWaMsg = renderWhatsAppTemplate(
                   `Hello {{clinic_name}}, I would like to book an appointment with {{doctor_name}}.`,
                   { clinic_name: settings.clinic_name, doctor_name: doc.name }

@@ -558,7 +558,7 @@ export function HomepageRenderer({
 
         /* 5. MEET OUR DENTAL EXPERTS (Max 3 doctors ticked show_on_home) + 3 VALUE CARDS BELOW */
         if (section.section_key === "doctors") {
-          const homeDoctors = doctors.filter((d) => d.show_on_home !== false).slice(0, 3);
+          const homeDoctors = doctors.filter((d) => d.show_on_home === true).slice(0, 3);
           const benefitsSection = visibleSections.find((s) => s.section_key === "benefits");
           const valueFeatures = benefitsSection?.content_json?.features || [
             {
