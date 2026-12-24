@@ -28,6 +28,7 @@ import {
   StaggerContainer,
 } from "@/components/ui/MotionPrimitives";
 import { MobileCarousel } from "@/components/ui/MobileCarousel";
+import { BottomCtaBanner } from "@/components/layout/BottomCtaBanner";
 import { getOptimizedCloudinaryUrl } from "@/lib/cloudinary-url";
 import { buildWhatsAppClickToChatUrl, renderWhatsAppTemplate } from "@/lib/whatsapp";
 import type {
@@ -64,7 +65,7 @@ export function HomepageRenderer({
   const waTargetPhone = whatsapp.whatsapp_number || settings.whatsapp_number;
 
   return (
-    <div className="flex flex-col w-full px-3 gap-3 pb-3 bg-[#f5f5f5]">
+    <div className="flex flex-col w-full px-2 gap-2.5 pb-3 bg-[#f5f5f5]">
       {visibleSections.map((section) => {
         /* 1. HERO SECTION (Exact Dentix 72px Manrope H1, full-bleed photo, dark left overlay, white-hover Book Online, bottom-left Google Review pill) */
         if (section.section_key === "hero") {
@@ -95,7 +96,7 @@ export function HomepageRenderer({
 
           return (
             <section key={section.id} className="pt-2">
-              <div className="relative w-full rounded-[20px] sm:rounded-[24px] overflow-hidden min-h-[calc(100svh-104px)] sm:aspect-auto sm:min-h-[590px] lg:min-h-[620px] flex flex-col justify-between bg-[#1e261f]">
+              <div className="relative w-full rounded-[20px] sm:rounded-[24px] overflow-hidden min-h-[calc(100svh-94px)] sm:aspect-auto sm:min-h-[590px] lg:min-h-[620px] flex flex-col justify-between bg-[#1e261f]">
                 <picture className="contents">
                   {mobileHeroImg && (
                     <source media="(max-width: 639px)" srcSet={mobileHeroImg} />
@@ -337,7 +338,7 @@ export function HomepageRenderer({
 
                 <RevealBlock
                   delay={0.08}
-                  className="lg:col-span-5 rounded-[24px] bg-[#C7EF54] text-[#181C12] p-7 sm:p-9 min-h-[280px] sm:min-h-[320px] flex flex-col justify-between"
+                  className="lg:col-span-5 rounded-[24px] bg-[#C7EF54] text-[#181C12] p-6 sm:p-9 min-h-0 sm:min-h-[320px] flex flex-col justify-between gap-6 sm:gap-0"
                 >
                   <div className="flex items-start justify-between">
                     <div className="inline-flex items-center gap-2">
@@ -482,7 +483,6 @@ export function HomepageRenderer({
                       href={section.cta_primary_href === "/treatments" ? "/services" : section.cta_primary_href || "/services"}
                       variant="olive"
                       size="md"
-                      className="w-full"
                     >
                       {section.cta_primary_label || "All Services"}
                     </DentixButton>
@@ -874,56 +874,14 @@ export function HomepageRenderer({
 
         /* 8. FINAL CTA (Compact Rectangular 2-Card Asymmetric Split: 30% Photo + 70% #C7EF54 Card) */
         if (section.section_key === "cta") {
+          const heroSec = visibleSections.find((s) => s.section_key === "hero");
           return (
-            <section key={section.id} className="grid grid-cols-1 lg:grid-cols-12 gap-3">
-              <div className="lg:col-span-4 rounded-[24px] overflow-hidden h-[220px] lg:h-[250px] bg-white">
-                <img
-                  src={
-                    section.image_url
-                      ? getOptimizedCloudinaryUrl(section.image_url, { width: 900 })
-                      : "/images/demo/cta-inspection.jpg"
-                  }
-                  alt={settings.clinic_name}
-                  className="w-full h-full object-cover object-center"
-                  loading="lazy"
-                />
-              </div>
-
-              <div className="lg:col-span-8 rounded-[24px] bg-[#C7EF54] text-[#181C12] p-8 sm:p-9 lg:p-10 min-h-[260px] lg:h-[250px] flex flex-col justify-between items-center text-center lg:items-stretch lg:text-left gap-6">
-                {/* Mobile: Review badge at top center */}
-                <div className="lg:hidden">
-                  <GoogleReviewBadge
-                    doctors={doctors}
-                    rating="4.8"
-                    reviewCount="168 Reviews on Google"
-                    variant="light"
-                  />
-                </div>
-
-                <h2 className="text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-[-0.03em] leading-tight max-w-xl">
-                  {section.title || "We'll give you a reason to smile more. Sign up today."}
-                </h2>
-
-                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 w-full items-center">
-                  <div className="hidden lg:block">
-                    <GoogleReviewBadge
-                      doctors={doctors}
-                      rating="4.8"
-                      reviewCount="168 Reviews on Google"
-                      variant="light"
-                    />
-                  </div>
-
-                  <DentixButton
-                    href={section.cta_primary_href || "/book"}
-                    variant="white"
-                    size="md"
-                  >
-                    {section.cta_primary_label || "Book Online"}
-                  </DentixButton>
-                </div>
-              </div>
-            </section>
+            <BottomCtaBanner
+              key={section.id}
+              ctaSection={section}
+              heroSection={heroSec}
+              settings={settings}
+            />
           );
         }
 

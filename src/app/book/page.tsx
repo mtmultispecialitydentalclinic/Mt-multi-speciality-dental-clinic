@@ -2,6 +2,7 @@ import React, { Suspense } from "react";
 import type { Metadata } from "next";
 import { getPublicSiteData } from "@/lib/queries";
 import { PublicShell } from "@/components/layout/PublicShell";
+import { BottomCtaBanner } from "@/components/layout/BottomCtaBanner";
 import { AppointmentBookingForm } from "@/components/booking/AppointmentBookingForm";
 import { DentixButton } from "@/components/ui/MotionPrimitives";
 import { getOptimizedCloudinaryUrl } from "@/lib/cloudinary-url";
@@ -251,36 +252,11 @@ async function BookContent({
         </section>
 
         {/* Bottom 2-Card Compact CTA */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-3">
-          <div className="lg:col-span-4 rounded-[24px] overflow-hidden h-[220px] lg:h-[250px] bg-white">
-            <img
-              src="/images/demo/cta-inspection.jpg"
-              alt={settings.clinic_name}
-              className="w-full h-full object-cover object-center"
-            />
-          </div>
-          <div className="lg:col-span-8 rounded-[24px] bg-[#C7EF54] text-[#181C12] p-7 sm:p-9 lg:p-10 min-h-[220px] lg:h-[250px] flex flex-col justify-between gap-6">
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight max-w-xl">
-              We&apos;ll give you a reason to smile more. Sign up today.
-            </h2>
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="inline-flex items-center gap-2 text-xs font-semibold">
-                <span>4.8</span>
-                <div className="flex gap-0.5">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <Star key={i} className="w-3.5 h-3.5 fill-[#181C12] text-[#181C12]" />
-                  ))}
-                </div>
-                <span>168 Reviews on Google</span>
-              </div>
-              {waUrl && (
-                <DentixButton href={waUrl} external variant="white" size="md">
-                  Chat on WhatsApp
-                </DentixButton>
-              )}
-            </div>
-          </div>
-        </section>
+        <BottomCtaBanner
+          ctaSection={sections.find((s) => s.section_key === "cta")}
+          heroSection={sections.find((s) => s.section_key === "hero")}
+          settings={settings}
+        />
       </div>
     </PublicShell>
   );

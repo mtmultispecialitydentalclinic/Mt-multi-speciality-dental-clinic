@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/MotionPrimitives";
 import { getOptimizedCloudinaryUrl } from "@/lib/cloudinary-url";
 import { MobileCarousel } from "@/components/ui/MobileCarousel";
+import { BottomCtaBanner } from "@/components/layout/BottomCtaBanner";
 import { HowWeWorkAccordion, type HowWeWorkStep } from "@/components/about/HowWeWorkAccordion";
 import { ArrowUpRight, Star } from "lucide-react";
 
@@ -98,8 +99,8 @@ async function AboutContent() {
 
         {/* 3. Our Team */}
         <section className="rounded-[24px] bg-white p-6 sm:p-8 lg:p-10 space-y-6">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 max-w-[1120px] mx-auto">
-            <RevealBlock className="space-y-2">
+          <div className="flex flex-col items-center text-center gap-4 max-w-2xl mx-auto">
+            <RevealBlock className="space-y-2 flex flex-col items-center">
               <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#f5f5f5] text-xs font-semibold text-[#181C12]">
                 <span className="w-2 h-2 rounded-full bg-[#C7EF54]" />
                 <span>Our Team</span>
@@ -207,7 +208,7 @@ async function AboutContent() {
 
         {/* 5. Testimonials (Seeded from Supabase testimonials table) */}
         <section className="rounded-[24px] bg-white p-6 sm:p-10 lg:p-14 space-y-10">
-          <RevealBlock className="space-y-3 max-w-2xl">
+          <RevealBlock className="space-y-3 max-w-2xl mx-auto text-center flex flex-col items-center">
             <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#f5f5f5] text-xs font-semibold text-[#181C12]">
               <span className="w-2 h-2 rounded-full bg-[#C7EF54]" />
               <span>Testimonials</span>
@@ -262,38 +263,11 @@ async function AboutContent() {
         </section>
 
         {/* 6. Compact Rectangular Final CTA */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-3">
-          <div className="lg:col-span-4 rounded-[24px] overflow-hidden h-[220px] lg:h-[250px] bg-white">
-            <img
-              src={
-                ctaSection?.image_url
-                  ? getOptimizedCloudinaryUrl(ctaSection.image_url, { width: 900 })
-                  : "/images/demo/cta-inspection.jpg"
-              }
-              alt={settings.clinic_name}
-              className="w-full h-full object-cover object-center"
-            />
-          </div>
-          <div className="lg:col-span-8 rounded-[24px] bg-[#C7EF54] text-[#181C12] p-7 sm:p-9 lg:p-10 min-h-[220px] lg:h-[250px] flex flex-col justify-between gap-6">
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight max-w-xl">
-              {ctaSection?.title || "We'll give you a reason to smile more. Sign up today."}
-            </h2>
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="inline-flex items-center gap-2 text-xs font-semibold">
-                <span>4.8</span>
-                <div className="flex gap-0.5">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <Star key={i} className="w-3.5 h-3.5 fill-[#181C12] text-[#181C12]" />
-                  ))}
-                </div>
-                <span>168 Reviews on Google</span>
-              </div>
-              <DentixButton href="/book" variant="white" size="md">
-                Book Online
-              </DentixButton>
-            </div>
-          </div>
-        </section>
+        <BottomCtaBanner
+          ctaSection={ctaSection}
+          heroSection={sections.find((s) => s.section_key === "hero")}
+          settings={settings}
+        />
       </div>
     </PublicShell>
   );
