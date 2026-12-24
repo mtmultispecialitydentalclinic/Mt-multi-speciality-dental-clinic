@@ -94,7 +94,11 @@ export function DentixButton({
     </motion.span>
   );
 
-  const wrapperClass = className.includes("w-full") ? "block w-full" : "inline-block";
+  const wrapperClass = className.includes("w-full")
+    ? className.includes("sm:w-auto")
+      ? "block w-full sm:inline-block sm:w-auto"
+      : "block w-full"
+    : "inline-block";
 
   if (href) {
     if (external) {
