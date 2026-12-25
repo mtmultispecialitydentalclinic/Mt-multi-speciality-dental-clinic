@@ -30,6 +30,7 @@ import {
 import { MobileCarousel } from "@/components/ui/MobileCarousel";
 import { BottomCtaBanner } from "@/components/layout/BottomCtaBanner";
 import { getOptimizedCloudinaryUrl } from "@/lib/cloudinary-url";
+import { getPublicClinicStats } from "@/lib/clinic-stats";
 import { buildWhatsAppClickToChatUrl, renderWhatsAppTemplate } from "@/lib/whatsapp";
 import type {
   Doctor,
@@ -212,13 +213,13 @@ export function HomepageRenderer({
 
         /* 2. SECTION 2: INTRO WHITE CARD + 2-CARD BENTO ROW */
         if (section.section_key === "intro") {
-          const stats = section.content_json?.stats || [];
+          const stats = getPublicClinicStats(section.content_json?.stats);
           const highlights = section.content_json?.highlights || [
             "Specialist-led precision",
             "Unhurried consultations",
             "Full transparency",
           ];
-          const primaryStat = stats[0] || { value: "20", suffix: "+", label: "Years of experience" };
+          const primaryStat = stats[0];
 
           return (
             <section key={section.id} className="space-y-3">

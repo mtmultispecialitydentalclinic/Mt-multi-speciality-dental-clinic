@@ -16,6 +16,7 @@ interface PublicShellProps {
   treatments: Treatment[];
   doctors: Doctor[];
   whatsapp: WhatsAppSettings;
+  hideFloatingWhatsAppOnMobile?: boolean;
   children: React.ReactNode;
 }
 
@@ -25,6 +26,7 @@ export function PublicShell({
   treatments,
   doctors,
   whatsapp,
+  hideFloatingWhatsAppOnMobile = false,
   children,
 }: PublicShellProps) {
   const waPhone = whatsapp.whatsapp_number || settings.whatsapp_number || settings.primary_phone;
@@ -55,7 +57,9 @@ export function PublicShell({
           rel="noopener noreferrer"
           aria-label="Chat on WhatsApp"
           title="Chat on WhatsApp"
-          className="fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-40 w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-[#25D366] hover:bg-[#1ebe5d] text-white flex items-center justify-center shadow-[0_10px_28px_rgba(37,211,102,0.38)] hover:scale-105 active:scale-95 transition-all duration-200"
+          className={`fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-40 w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-[#25D366] hover:bg-[#1ebe5d] text-white ${
+            hideFloatingWhatsAppOnMobile ? "hidden sm:flex" : "flex"
+          } items-center justify-center shadow-[0_10px_28px_rgba(37,211,102,0.38)] hover:scale-105 active:scale-95 transition-all duration-200`}
         >
           <svg
             viewBox="0 0 24 24"

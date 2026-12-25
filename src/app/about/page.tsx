@@ -11,20 +11,23 @@ import {
   StaggerContainer,
 } from "@/components/ui/MotionPrimitives";
 import { getOptimizedCloudinaryUrl } from "@/lib/cloudinary-url";
+import { getPublicClinicStats } from "@/lib/clinic-stats";
 import { MobileCarousel } from "@/components/ui/MobileCarousel";
 import { BottomCtaBanner } from "@/components/layout/BottomCtaBanner";
 import { HowWeWorkAccordion, type HowWeWorkStep } from "@/components/about/HowWeWorkAccordion";
 import { ArrowUpRight, Star } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Our Clinic",
-  description: "Learn about MT Multi Speciality Dental Clinic, our team, how we work, and patient reviews.",
+  title: "About Our Dental Clinic in Wandoor",
+  description:
+    "Learn about MT Multi-Speciality Dental Clinic in Wandoor, Malappuram, Kerala — 8+ years of healthcare experience, specialist dental care, and patient-focused consultations.",
   alternates: {
     canonical: "/about",
   },
   openGraph: {
-    title: "Our Clinic",
-    description: "Learn about MT Multi Speciality Dental Clinic, our team, how we work, and patient reviews.",
+    title: "About Our Dental Clinic in Wandoor",
+    description:
+      "Learn about MT Multi-Speciality Dental Clinic in Wandoor, Malappuram, Kerala — 8+ years of healthcare experience, specialist dental care, and patient-focused consultations.",
     url: "/about",
   },
 };
@@ -37,7 +40,7 @@ async function AboutContent() {
   const howWeWorkSection = sections.find((s) => s.section_key === "about_how_we_work");
   const ctaSection = sections.find((s) => s.section_key === "cta");
 
-  const stats = intro?.content_json?.stats || [];
+  const stats = getPublicClinicStats(intro?.content_json?.stats);
   const howSteps = (howWeWorkSection?.content_json?.steps as HowWeWorkStep[] | undefined) || [];
 
   return (
