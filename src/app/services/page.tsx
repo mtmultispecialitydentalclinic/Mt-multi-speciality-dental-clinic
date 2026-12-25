@@ -15,14 +15,16 @@ import { getOptimizedCloudinaryUrl } from "@/lib/cloudinary-url";
 import { ArrowUpRight, Sparkles, Star, Stethoscope } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Services",
-  description: "Explore specialized dental treatments at MT Multi Speciality Dental Clinic.",
+  title: "Dental Services in Wandoor",
+  description:
+    "Explore specialized dental treatments at MT Multi-Speciality Dental Clinic in Wandoor, Malappuram, Kerala.",
   alternates: {
     canonical: "/services",
   },
   openGraph: {
-    title: "Services",
-    description: "Explore specialized dental treatments at MT Multi Speciality Dental Clinic.",
+    title: "Dental Services in Wandoor",
+    description:
+      "Explore specialized dental treatments at MT Multi-Speciality Dental Clinic in Wandoor, Malappuram, Kerala.",
     url: "/services",
   },
 };
@@ -53,6 +55,9 @@ async function ServicesContent() {
             <h1 className="text-3xl sm:text-5xl lg:text-[56px] font-semibold tracking-[-0.03em] leading-[1.08] text-[#181C12]">
               Premium Dental Treatment
             </h1>
+            <p className="text-sm sm:text-base text-[#52525b]">
+              Comprehensive multi-speciality dental care in Wandoor, Malappuram, backed by 8+ years of healthcare experience.
+            </p>
           </div>
 
           {treatments.length === 0 ? (
