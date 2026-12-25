@@ -17,6 +17,14 @@ import { ArrowUpRight, Sparkles } from "lucide-react";
 export const metadata: Metadata = {
   title: "Dental World News",
   description: "Dental articles, clinical insights, and patient guides from our specialists.",
+  alternates: {
+    canonical: "/news",
+  },
+  openGraph: {
+    title: "Dental World News",
+    description: "Dental articles, clinical insights, and patient guides from our specialists.",
+    url: "/news",
+  },
 };
 
 async function NewsContent() {
