@@ -9,14 +9,16 @@ import { buildWhatsAppClickToChatUrl, renderWhatsAppTemplate } from "@/lib/whats
 import { ArrowUpRight, MessageCircle } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Dentists",
-  description: "Meet our dental specialists and book an appointment directly.",
+  title: "Dentists in Wandoor",
+  description:
+    "Meet the dental specialists at MT Multi-Speciality Dental Clinic in Wandoor, Malappuram, Kerala, and book your consultation online.",
   alternates: {
     canonical: "/dentists",
   },
   openGraph: {
-    title: "Dentists",
-    description: "Meet our dental specialists and book an appointment directly.",
+    title: "Dentists in Wandoor",
+    description:
+      "Meet the dental specialists at MT Multi-Speciality Dental Clinic in Wandoor, Malappuram, Kerala, and book your consultation online.",
     url: "/dentists",
   },
 };

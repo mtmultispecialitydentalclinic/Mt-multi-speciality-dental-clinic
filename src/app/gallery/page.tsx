@@ -7,13 +7,15 @@ import { GalleryGridClient } from "@/components/gallery/GalleryGridClient";
 
 export const metadata: Metadata = {
   title: "Gallery & Smile Transformations",
-  description: "Explore clinic photography, treatment videos, and smile transformations.",
+  description:
+    "Explore clinic photography, treatment videos, and smile transformations at MT Multi-Speciality Dental Clinic in Wandoor, Kerala.",
   alternates: {
     canonical: "/gallery",
   },
   openGraph: {
     title: "Gallery & Smile Transformations",
-    description: "Explore clinic photography, treatment videos, and smile transformations.",
+    description:
+      "Explore clinic photography, treatment videos, and smile transformations at MT Multi-Speciality Dental Clinic in Wandoor, Kerala.",
     url: "/gallery",
   },
 };
