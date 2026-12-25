@@ -8,6 +8,14 @@ import { GalleryGridClient } from "@/components/gallery/GalleryGridClient";
 export const metadata: Metadata = {
   title: "Gallery & Smile Transformations",
   description: "Explore clinic photography, treatment videos, and smile transformations.",
+  alternates: {
+    canonical: "/gallery",
+  },
+  openGraph: {
+    title: "Gallery & Smile Transformations",
+    description: "Explore clinic photography, treatment videos, and smile transformations.",
+    url: "/gallery",
+  },
 };
 
 async function GalleryContent() {

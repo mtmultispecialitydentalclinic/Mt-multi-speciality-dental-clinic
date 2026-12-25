@@ -17,6 +17,14 @@ import { ArrowUpRight, Sparkles, Star, Stethoscope } from "lucide-react";
 export const metadata: Metadata = {
   title: "Services",
   description: "Explore specialized dental treatments at MT Multi Speciality Dental Clinic.",
+  alternates: {
+    canonical: "/services",
+  },
+  openGraph: {
+    title: "Services",
+    description: "Explore specialized dental treatments at MT Multi Speciality Dental Clinic.",
+    url: "/services",
+  },
 };
 
 async function ServicesContent() {

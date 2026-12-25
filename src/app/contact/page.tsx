@@ -10,6 +10,14 @@ import { ChevronRight, Clock, Mail, MapPin, MessageCircle, Phone, Star } from "l
 export const metadata: Metadata = {
   title: "Contact Us",
   description: "Contact MT Multi Speciality Dental Clinic, view working hours, or book a consultation.",
+  alternates: {
+    canonical: "/contact",
+  },
+  openGraph: {
+    title: "Contact Us",
+    description: "Contact MT Multi Speciality Dental Clinic, view working hours, or book a consultation.",
+    url: "/contact",
+  },
 };
 
 async function ContactContent() {

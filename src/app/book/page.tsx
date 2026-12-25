@@ -37,6 +37,14 @@ function resolveGoogleMapsEmbedUrl(
 export const metadata: Metadata = {
   title: "Book Online",
   description: "Schedule your dental consultation online or via WhatsApp.",
+  alternates: {
+    canonical: "/book",
+  },
+  openGraph: {
+    title: "Book Online",
+    description: "Schedule your dental consultation online or via WhatsApp.",
+    url: "/book",
+  },
 };
 
 async function BookContent({

@@ -11,6 +11,14 @@ import { ArrowUpRight, MessageCircle } from "lucide-react";
 export const metadata: Metadata = {
   title: "Dentists",
   description: "Meet our dental specialists and book an appointment directly.",
+  alternates: {
+    canonical: "/dentists",
+  },
+  openGraph: {
+    title: "Dentists",
+    description: "Meet our dental specialists and book an appointment directly.",
+    url: "/dentists",
+  },
 };
 
 async function DoctorsContent() {
