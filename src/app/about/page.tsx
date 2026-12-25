@@ -19,6 +19,14 @@ import { ArrowUpRight, Star } from "lucide-react";
 export const metadata: Metadata = {
   title: "Our Clinic",
   description: "Learn about MT Multi Speciality Dental Clinic, our team, how we work, and patient reviews.",
+  alternates: {
+    canonical: "/about",
+  },
+  openGraph: {
+    title: "Our Clinic",
+    description: "Learn about MT Multi Speciality Dental Clinic, our team, how we work, and patient reviews.",
+    url: "/about",
+  },
 };
 
 async function AboutContent() {
@@ -109,7 +117,7 @@ async function AboutContent() {
                 Meet The Hands That Transform Smiles
               </h2>
             </RevealBlock>
-            <DentixButton href="/doctors" variant="outline" size="sm">
+            <DentixButton href="/dentists" variant="outline" size="sm">
               All Dentists
             </DentixButton>
           </div>

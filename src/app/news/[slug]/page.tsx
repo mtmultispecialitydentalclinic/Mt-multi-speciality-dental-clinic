@@ -12,6 +12,7 @@ import {
   StaggerContainer,
 } from "@/components/ui/MotionPrimitives";
 import { getOptimizedCloudinaryUrl } from "@/lib/cloudinary-url";
+import { buildBreadcrumbJsonLd, CLINIC_ID, toAbsoluteUrl } from "@/lib/seo";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 
 export async function generateMetadata({
@@ -20,12 +21,29 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const { news, settings } = await getPublicSiteData();
+  const { news } = await getPublicSiteData();
   const article = news.find((n) => n.slug === slug);
-  if (!article) return { title: `Dental World News | ${settings.clinic_name}` };
+  if (!article) {
+    return {
+      title: "Article Not Found",
+      robots: { index: false, follow: false },
+    };
+  }
+  const description = article.excerpt || article.title;
+  const ogImage = toAbsoluteUrl(article.image_url);
   return {
-    title: `${article.title} | ${settings.clinic_name}`,
-    description: article.excerpt || article.title,
+    title: article.title,
+    description,
+    alternates: {
+      canonical: `/news/${article.slug}`,
+    },
+    openGraph: {
+      title: article.title,
+      description,
+      url: `/news/${article.slug}`,
+      type: "article",
+      images: ogImage ? [ogImage] : undefined,
+    },
   };
 }
 
@@ -55,6 +73,38 @@ async function NewsArticleContent({ slug }: { slug: string }) {
     .map((b) => b.trim())
     .filter(Boolean);
 
+  const articleJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: article.title,
+    description: article.excerpt || article.title,
+    image: toAbsoluteUrl(article.image_url),
+    mainEntityOfPage: toAbsoluteUrl(`/news/${article.slug}`),
+    author: authorDoctor
+      ? {
+          "@type": "Person",
+          name: authorDoctor.name,
+          url: toAbsoluteUrl(`/dentists/${authorDoctor.slug}`),
+        }
+      : article.author_name
+      ? {
+          "@type": "Person",
+          name: article.author_name,
+        }
+      : {
+          "@id": CLINIC_ID,
+        },
+    publisher: {
+      "@id": CLINIC_ID,
+    },
+  };
+
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "Dental World News", path: "/news" },
+    { name: article.title, path: `/news/${article.slug}` },
+  ]);
+
   return (
     <PublicShell
       settings={settings}
@@ -63,6 +113,14 @@ async function NewsArticleContent({ slug }: { slug: string }) {
       doctors={doctors}
       whatsapp={whatsapp}
     >
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
       <div className="flex flex-col w-full px-2 gap-2.5 pb-3 pt-2 bg-[#f5f5f5]">
         <article className="rounded-[24px] bg-white p-6 sm:p-10 lg:p-14 space-y-10">
           <Link

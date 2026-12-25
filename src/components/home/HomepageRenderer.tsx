@@ -262,7 +262,7 @@ export function HomepageRenderer({
 
                   <div className="hidden lg:block">
                     <DentixButton
-                      href={section.cta_primary_href || "/our-clinic"}
+                      href={section.cta_primary_href || "/about"}
                       variant="outline"
                       size="sm"
                     >
@@ -284,7 +284,7 @@ export function HomepageRenderer({
 
                   <div className="lg:hidden">
                     <DentixButton
-                      href={section.cta_primary_href || "/our-clinic"}
+                      href={section.cta_primary_href || "/about"}
                       variant="outline"
                       size="sm"
                     >

@@ -58,7 +58,7 @@ async function TreatmentDetailContent({
       <section className="py-14 sm:py-20 bg-white">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           <Link
-            href="/treatments"
+            href="/services"
             className="inline-flex items-center gap-2 text-sm font-semibold text-[#5C6570] hover:text-[#1F2428]"
           >
             <ArrowLeft className="w-4 h-4" />

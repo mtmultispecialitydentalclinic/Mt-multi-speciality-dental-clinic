@@ -13,6 +13,7 @@ import {
   StaggerContainer,
 } from "@/components/ui/MotionPrimitives";
 import { getOptimizedCloudinaryUrl } from "@/lib/cloudinary-url";
+import { buildBreadcrumbJsonLd, CLINIC_ID, toAbsoluteUrl } from "@/lib/seo";
 import { buildWhatsAppClickToChatUrl, renderWhatsAppTemplate } from "@/lib/whatsapp";
 import {
   ArrowLeft,
@@ -33,12 +34,31 @@ export async function generateMetadata({
   const { slug } = await params;
   const { doctors, settings } = await getPublicSiteData();
   const doctor = doctors.find((d) => d.slug === slug);
-  if (!doctor) return { title: `Specialist | ${settings.clinic_name}` };
+  if (!doctor) {
+    return {
+      title: "Specialist Not Found",
+      robots: { index: false, follow: false },
+    };
+  }
+  const pageTitle = doctor.specialization
+    ? `${doctor.name} — ${doctor.specialization}`
+    : doctor.name;
+  const description =
+    doctor.bio ||
+    `${doctor.name} — ${doctor.specialization}${doctor.qualification ? ` (${doctor.qualification})` : ""} at ${settings.clinic_name}.`;
+  const ogImage = toAbsoluteUrl(doctor.image_url);
   return {
-    title: `${doctor.name} | ${settings.clinic_name}`,
-    description:
-      doctor.bio ||
-      `${doctor.name} — ${doctor.specialization} (${doctor.qualification}) at ${settings.clinic_name}.`,
+    title: pageTitle,
+    description,
+    alternates: {
+      canonical: `/dentists/${doctor.slug}`,
+    },
+    openGraph: {
+      title: pageTitle,
+      description,
+      url: `/dentists/${doctor.slug}`,
+      images: ogImage ? [ogImage] : undefined,
+    },
   };
 }
 
@@ -75,6 +95,27 @@ async function DoctorDetailContent({ slug }: { slug: string }) {
     ? getOptimizedCloudinaryUrl(doctor.image_url, { width: 1200 })
     : null;
 
+  const personJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: doctor.name,
+    jobTitle: doctor.specialization || undefined,
+    description: doctor.bio || undefined,
+    image: toAbsoluteUrl(doctor.image_url),
+    url: toAbsoluteUrl(`/dentists/${doctor.slug}`),
+    hasCredential: doctor.qualification || undefined,
+    alumniOf: doctor.education || undefined,
+    worksFor: {
+      "@id": CLINIC_ID,
+    },
+  };
+
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "Dentists", path: "/dentists" },
+    { name: doctor.name, path: `/dentists/${doctor.slug}` },
+  ]);
+
   return (
     <PublicShell
       settings={settings}
@@ -83,6 +124,14 @@ async function DoctorDetailContent({ slug }: { slug: string }) {
       doctors={doctors}
       whatsapp={whatsapp}
     >
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
       <div className="flex flex-col w-full px-2 gap-2.5 pb-3 pt-2 bg-[#f5f5f5]">
         {/* Main Profile Card (Sticky Left Portrait + Scrolling Right Details) */}
         <section className="rounded-[24px] bg-white p-5 sm:p-10 lg:p-14 space-y-6">
