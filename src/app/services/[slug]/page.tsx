@@ -7,6 +7,7 @@ import { BottomCtaBanner } from "@/components/layout/BottomCtaBanner";
 import { DentixButton } from "@/components/ui/MotionPrimitives";
 import { ServiceDetailBody } from "@/components/services/ServiceDetailInteractive";
 import { getOptimizedCloudinaryUrl } from "@/lib/cloudinary-url";
+import { buildBreadcrumbJsonLd, CLINIC_ID, toAbsoluteUrl } from "@/lib/seo";
 import { Clock, DollarSign, HeartPulse, ShieldCheck, Sparkles, Star } from "lucide-react";
 
 export async function generateMetadata({
@@ -17,10 +18,25 @@ export async function generateMetadata({
   const { slug } = await params;
   const { treatments } = await getPublicSiteData();
   const treatment = treatments.find((t) => t.slug === slug);
-  if (!treatment) return { title: "Service Not Found" };
+  if (!treatment) {
+    return {
+      title: "Service Not Found",
+      robots: { index: false, follow: false },
+    };
+  }
+  const ogImage = toAbsoluteUrl(treatment.banner_image_url || treatment.image_url);
   return {
     title: treatment.name,
     description: treatment.short_description,
+    alternates: {
+      canonical: `/services/${treatment.slug}`,
+    },
+    openGraph: {
+      title: treatment.name,
+      description: treatment.short_description,
+      url: `/services/${treatment.slug}`,
+      images: ogImage ? [ogImage] : undefined,
+    },
   };
 }
 
@@ -41,6 +57,24 @@ async function ServiceDetailContent({
   const heroImage = treatment.banner_image_url || treatment.image_url;
   const ctaSection = sections.find((s) => s.section_key === "cta");
 
+  const serviceJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "MedicalProcedure",
+    name: treatment.name,
+    description: treatment.detailed_description || treatment.short_description,
+    url: toAbsoluteUrl(`/services/${treatment.slug}`),
+    image: toAbsoluteUrl(heroImage),
+    provider: {
+      "@id": CLINIC_ID,
+    },
+  };
+
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "Services", path: "/services" },
+    { name: treatment.name, path: `/services/${treatment.slug}` },
+  ]);
+
   return (
     <PublicShell
       settings={settings}
@@ -49,6 +83,14 @@ async function ServiceDetailContent({
       doctors={doctors}
       whatsapp={whatsapp}
     >
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
       <div className="flex flex-col w-full px-2 gap-2.5 pb-3 pt-2 bg-[#f5f5f5]">
         {/* 1. Dentix 50/50 Split Hero (858:622 Landscape Ratio) */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">

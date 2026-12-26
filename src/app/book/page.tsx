@@ -35,8 +35,18 @@ function resolveGoogleMapsEmbedUrl(
 }
 
 export const metadata: Metadata = {
-  title: "Book Online",
-  description: "Schedule your dental consultation online or via WhatsApp.",
+  title: "Book Dental Appointment in Wandoor",
+  description:
+    "Schedule your dental consultation online or via WhatsApp with MT Multi-Speciality Dental Clinic in Wandoor, Malappuram, Kerala.",
+  alternates: {
+    canonical: "/book",
+  },
+  openGraph: {
+    title: "Book Dental Appointment in Wandoor",
+    description:
+      "Schedule your dental consultation online or via WhatsApp with MT Multi-Speciality Dental Clinic in Wandoor, Malappuram, Kerala.",
+    url: "/book",
+  },
 };
 
 async function BookContent({
@@ -72,6 +82,7 @@ async function BookContent({
       treatments={treatments}
       doctors={doctors}
       whatsapp={whatsapp}
+      hideFloatingWhatsAppOnMobile
     >
       <div className="flex flex-col w-full px-2 gap-2.5 pb-3 pt-2 bg-[#f5f5f5]">
         {/* Full-Width Rounded Hero Image Banner (Editable in Admin -> Homepage Sections -> Book Online) */}

@@ -16,7 +16,17 @@ import { ArrowUpRight, Sparkles } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Dental World News",
-  description: "Dental articles, clinical insights, and patient guides from our specialists.",
+  description:
+    "Dental articles, clinical insights, and patient guides from MT Multi-Speciality Dental Clinic in Wandoor, Kerala.",
+  alternates: {
+    canonical: "/news",
+  },
+  openGraph: {
+    title: "Dental World News",
+    description:
+      "Dental articles, clinical insights, and patient guides from MT Multi-Speciality Dental Clinic in Wandoor, Kerala.",
+    url: "/news",
+  },
 };
 
 async function NewsContent() {

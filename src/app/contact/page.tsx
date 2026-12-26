@@ -8,8 +8,18 @@ import { buildWhatsAppClickToChatUrl } from "@/lib/whatsapp";
 import { ChevronRight, Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Contact Us",
-  description: "Contact MT Multi Speciality Dental Clinic, view working hours, or book a consultation.",
+  title: "Contact Us | Wandoor, Malappuram",
+  description:
+    "Contact MT Multi-Speciality Dental Clinic at MKH Building, Angadipoyil Bus Stand, Wandoor, Kerala 679328. View phone, location map, and book a consultation.",
+  alternates: {
+    canonical: "/contact",
+  },
+  openGraph: {
+    title: "Contact Us | Wandoor, Malappuram",
+    description:
+      "Contact MT Multi-Speciality Dental Clinic at MKH Building, Angadipoyil Bus Stand, Wandoor, Kerala 679328. View phone, location map, and book a consultation.",
+    url: "/contact",
+  },
 };
 
 async function ContactContent() {
@@ -74,7 +84,7 @@ async function ContactContent() {
                   Contact Info
                 </h2>
                 <p className="text-sm text-[#52525b]">
-                  Don&apos;t hesitate to reach out, we&apos;ll answer all questions.
+                  Visit MT Multi-Speciality Dental Clinic at MKH Building, Angadipoyil Bus Stand, Wandoor, Kerala 679328, or reach out with your questions.
                 </p>
               </div>
 

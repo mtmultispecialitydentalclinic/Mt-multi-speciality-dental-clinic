@@ -11,6 +11,40 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  async redirects() {
+    return [
+      {
+        source: "/our-clinic",
+        destination: "/about",
+        permanent: true,
+      },
+      {
+        source: "/treatments",
+        destination: "/services",
+        permanent: true,
+      },
+      {
+        source: "/treatments/:slug",
+        destination: "/services/:slug",
+        permanent: true,
+      },
+      {
+        source: "/doctors",
+        destination: "/dentists",
+        permanent: true,
+      },
+      {
+        source: "/doctors/:slug",
+        destination: "/dentists/:slug",
+        permanent: true,
+      },
+      {
+        source: "/contacts",
+        destination: "/contact",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {

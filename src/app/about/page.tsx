@@ -11,6 +11,7 @@ import {
   StaggerContainer,
 } from "@/components/ui/MotionPrimitives";
 import { getOptimizedCloudinaryUrl } from "@/lib/cloudinary-url";
+import { getPublicClinicStats } from "@/lib/clinic-stats";
 import { MobileCarousel } from "@/components/ui/MobileCarousel";
 import { BottomCtaBanner } from "@/components/layout/BottomCtaBanner";
 import { HowWeWorkAccordion, type HowWeWorkStep } from "@/components/about/HowWeWorkAccordion";
@@ -20,8 +21,18 @@ const GOOGLE_REVIEWS_LINK =
   "https://www.google.com/maps/place/MT+multispeciality+dental+clinic/@11.1960065,76.2368129,854m/data=!3m1!1e3!4m18!1m9!3m8!1s0x3ba6317d3958f781:0x2cbee78e05b5d5f!2sMT+multispeciality+dental+clinic!8m2!3d11.1960065!4d76.2368129!9m1!1b1!16s%2Fg%2F11fjtgx9rh!3m7!1s0x3ba6317d3958f781:0x2cbee78e05b5d5f!8m2!3d11.1960065!4d76.2368129!9m1!1b1!16s%2Fg%2F11fjtgx9rh?entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D";
 
 export const metadata: Metadata = {
-  title: "Our Clinic",
-  description: "Learn about MT Multi Speciality Dental Clinic, our team, how we work, and patient reviews.",
+  title: "About Our Dental Clinic in Wandoor",
+  description:
+    "Learn about MT Multi-Speciality Dental Clinic in Wandoor, Malappuram, Kerala — 8+ years of healthcare experience, specialist dental care, and patient-focused consultations.",
+  alternates: {
+    canonical: "/about",
+  },
+  openGraph: {
+    title: "About Our Dental Clinic in Wandoor",
+    description:
+      "Learn about MT Multi-Speciality Dental Clinic in Wandoor, Malappuram, Kerala — 8+ years of healthcare experience, specialist dental care, and patient-focused consultations.",
+    url: "/about",
+  },
 };
 
 async function AboutContent() {
@@ -42,9 +53,7 @@ async function AboutContent() {
   const howWeWorkSection = sections.find((s) => s.section_key === "about_how_we_work");
   const ctaSection = sections.find((s) => s.section_key === "cta");
 
-  const stats = (intro?.content_json?.stats || []).filter(
-    (s) => Boolean(s.value?.trim() || s.label?.trim())
-  );
+  const stats = getPublicClinicStats(intro?.content_json?.stats);
   const howSteps = (howWeWorkSection?.content_json?.steps as HowWeWorkStep[] | undefined) || [];
 
   return (
@@ -124,7 +133,7 @@ async function AboutContent() {
                 Meet The Hands That Transform Smiles
               </h2>
             </RevealBlock>
-            <DentixButton href="/doctors" variant="outline" size="sm">
+            <DentixButton href="/dentists" variant="outline" size="sm">
               All Dentists
             </DentixButton>
           </div>
