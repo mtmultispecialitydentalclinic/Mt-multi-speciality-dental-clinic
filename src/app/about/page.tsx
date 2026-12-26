@@ -11,7 +11,6 @@ import {
   StaggerContainer,
 } from "@/components/ui/MotionPrimitives";
 import { getOptimizedCloudinaryUrl } from "@/lib/cloudinary-url";
-import { getPublicClinicStats } from "@/lib/clinic-stats";
 import { MobileCarousel } from "@/components/ui/MobileCarousel";
 import { BottomCtaBanner } from "@/components/layout/BottomCtaBanner";
 import { HowWeWorkAccordion, type HowWeWorkStep } from "@/components/about/HowWeWorkAccordion";
@@ -53,7 +52,9 @@ async function AboutContent() {
   const howWeWorkSection = sections.find((s) => s.section_key === "about_how_we_work");
   const ctaSection = sections.find((s) => s.section_key === "cta");
 
-  const stats = getPublicClinicStats(intro?.content_json?.stats);
+  const stats = (intro?.content_json?.stats || []).filter(
+    (s) => Boolean(s.value?.trim() || s.label?.trim())
+  );
   const howSteps = (howWeWorkSection?.content_json?.steps as HowWeWorkStep[] | undefined) || [];
 
   return (
