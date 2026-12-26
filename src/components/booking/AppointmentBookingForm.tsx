@@ -17,16 +17,7 @@ interface AppointmentBookingFormProps {
   initialTreatmentId?: string;
 }
 
-const TIME_SLOTS = [
-  "09:30 AM",
-  "10:30 AM",
-  "11:30 AM",
-  "12:30 PM",
-  "02:30 PM",
-  "04:00 PM",
-  "05:30 PM",
-  "07:00 PM",
-];
+const TIME_SLOTS = ["Morning", "Afternoon", "Evening"] as const;
 
 export function AppointmentBookingForm({
   doctors,
@@ -44,7 +35,7 @@ export function AppointmentBookingForm({
   );
   const [doctorId, setDoctorId] = useState(initialDoctorId);
   const [preferredDate, setPreferredDate] = useState("");
-  const [preferredTime, setPreferredTime] = useState(TIME_SLOTS[0]);
+  const [preferredTime, setPreferredTime] = useState<string>(TIME_SLOTS[0]);
   const [message, setMessage] = useState("");
 
   useEffect(() => {
@@ -328,11 +319,26 @@ export function AppointmentBookingForm({
             <Clock className="w-4 h-4 text-[#5A8F00]" />
             Preferred Time *
           </span>
-          <CustomSelect
-            value={preferredTime}
-            onChange={setPreferredTime}
-            options={TIME_SLOTS.map((slot) => ({ value: slot, label: slot }))}
-          />
+          <div className="grid grid-cols-3 gap-2.5">
+            {TIME_SLOTS.map((slot) => {
+              const selected = preferredTime === slot;
+              return (
+                <button
+                  key={slot}
+                  type="button"
+                  onClick={() => setPreferredTime(slot)}
+                  aria-pressed={selected}
+                  className={`px-3 py-3.5 rounded-2xl text-sm font-semibold border transition-all ${
+                    selected
+                      ? "bg-[#C7EF54] border-[#B3DC3E] text-[#181C12] shadow-xs"
+                      : "bg-[#F5F6F7] border-[#E5E8EC] text-[#5C6570] hover:border-[#C7EF54] hover:text-[#181C12]"
+                  }`}
+                >
+                  {slot}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 
