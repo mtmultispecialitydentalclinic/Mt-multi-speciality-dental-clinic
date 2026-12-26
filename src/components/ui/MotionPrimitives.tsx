@@ -5,7 +5,7 @@ import Link from "next/link";
 import { motion, useInView, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { ArrowUpRight, Star } from "lucide-react";
 import { getOptimizedCloudinaryUrl } from "@/lib/cloudinary-url";
-import type { Doctor } from "@/types/database";
+import type { Doctor, Testimonial } from "@/types/database";
 
 export const DENTIX_EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -337,26 +337,23 @@ export function BeforeAfterSlider({
   );
 }
 
-const GOOGLE_REVIEWER_AVATARS = [
-  { src: "/images/reviews/reviewer-1.jpg", alt: "Patient reviewer 1" },
-  { src: "/images/reviews/reviewer-2.jpg", alt: "Patient reviewer 2" },
-  { src: "/images/reviews/reviewer-3.jpg", alt: "Patient reviewer 3" },
-  { src: "/images/reviews/reviewer-4.jpg", alt: "Patient reviewer 4" },
-];
-
 export function GoogleReviewBadge({
-  rating = "4.8",
-  reviewCount = "168 Reviews on Google",
+  testimonials = [],
+  rating = "5.0",
+  reviewCount = "Reviews on Google",
   showStars = true,
   variant = "dark",
 }: {
   doctors?: Doctor[];
+  testimonials?: Testimonial[];
   rating?: string;
   reviewCount?: string;
   showStars?: boolean;
   variant?: "dark" | "light";
 }) {
   const isDark = variant === "dark";
+  const numericRating = Math.max(0, Math.min(5, Number.parseFloat(rating) || 5.0));
+  const badgeAvatars = testimonials.slice(0, 4);
 
   return (
     <div
@@ -367,30 +364,78 @@ export function GoogleReviewBadge({
       }`}
     >
       <div className="flex -space-x-2 shrink-0">
-        {GOOGLE_REVIEWER_AVATARS.map((avatar) => (
-          <img
-            key={avatar.src}
-            src={avatar.src}
-            alt={avatar.alt}
-            className={`w-7 h-7 rounded-full object-cover object-top ring-1 ${
-              isDark ? "ring-white" : "ring-[#C7EF54]"
+        {badgeAvatars.length > 0 ? (
+          badgeAvatars.map((t) =>
+            t.patient_photo_url ? (
+              <img
+                key={t.id}
+                src={getOptimizedCloudinaryUrl(t.patient_photo_url, { width: 120 })}
+                alt={t.patient_name}
+                className={`w-7 h-7 rounded-full object-cover object-top ring-1 ${
+                  isDark ? "ring-white" : "ring-[#C7EF54]"
+                }`}
+              />
+            ) : (
+              <div
+                key={t.id}
+                title={t.patient_name}
+                className={`w-7 h-7 rounded-full bg-[#C7EF54] text-[#181C12] font-bold text-[11px] flex items-center justify-center ring-1 ${
+                  isDark ? "ring-white" : "ring-[#4A5E00]/30"
+                }`}
+              >
+                {t.patient_name.charAt(0).toUpperCase()}
+              </div>
+            )
+          )
+        ) : (
+          <div
+            className={`w-7 h-7 rounded-full bg-white flex items-center justify-center ring-1 ${
+              isDark ? "ring-white" : "ring-[#B3DC3E]"
             }`}
-          />
-        ))}
+          >
+            <svg viewBox="0 0 24 24" className="w-4 h-4" aria-hidden="true">
+              <path
+                fill="#4285F4"
+                d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+              />
+              <path
+                fill="#34A853"
+                d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
+              />
+              <path
+                fill="#FBBC05"
+                d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
+              />
+              <path
+                fill="#EA4335"
+                d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
+              />
+            </svg>
+          </div>
+        )}
       </div>
       <div className="flex flex-col leading-tight">
         <div className="flex items-center gap-1.5">
           <span className="text-sm font-bold">{rating}</span>
           {showStars && (
-            <div className="flex items-center gap-0.5">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <Star
-                  key={i}
-                  className={`w-3.5 h-3.5 ${
-                    isDark ? "fill-white text-white" : "fill-[#181C12] text-[#181C12]"
-                  }`}
-                />
-              ))}
+            <div className="flex items-center gap-0.5" aria-label={`${numericRating} out of 5 stars`}>
+              {Array.from({ length: 5 }).map((_, i) => {
+                const filled = i < Math.round(numericRating);
+                return (
+                  <Star
+                    key={i}
+                    className={`w-3.5 h-3.5 shrink-0 ${
+                      filled
+                        ? isDark
+                          ? "fill-white text-white"
+                          : "fill-[#181C12] text-[#181C12]"
+                        : isDark
+                        ? "text-white/35"
+                        : "text-[#181C12]/25"
+                    }`}
+                  />
+                );
+              })}
             </div>
           )}
         </div>

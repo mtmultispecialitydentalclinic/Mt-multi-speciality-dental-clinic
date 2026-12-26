@@ -2025,17 +2025,17 @@ export function AdminDashboardClient({
                                 suffix?: string;
                               }>)
                             : [];
-                          const stat = currentStats[idx] || { label: "", value: "", suffix: "+" };
+                          const stat = currentStats[idx] || { label: "", value: "", suffix: "" };
                           const updateStat = (patch: Partial<{ label: string; value: string; suffix: string }>) => {
                             const next = [0, 1, 2].map((i) =>
                               i === idx
                                 ? {
-                                    label: currentStats[i]?.label || "",
-                                    value: currentStats[i]?.value || "",
-                                    suffix: currentStats[i]?.suffix || "+",
+                                    label: currentStats[i]?.label ?? "",
+                                    value: currentStats[i]?.value ?? "",
+                                    suffix: currentStats[i]?.suffix ?? "",
                                     ...patch,
                                   }
-                                : currentStats[i] || { label: "", value: "", suffix: "+" }
+                                : currentStats[i] || { label: "", value: "", suffix: "" }
                             );
                             setEditingSection({
                               ...editingSection,
@@ -2261,91 +2261,13 @@ export function AdminDashboardClient({
                     </div>
                   )}
 
-                  {editingSection.section_key === "intro" && (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-xl bg-[#F5F6F7] border border-[#E5E8EC]">
-                      <p className="sm:col-span-2 text-xs font-bold uppercase tracking-wider text-[#5C6570]">
-                        First Visit / Consultation Card (Green Card)
-                      </p>
-                      <label className="text-xs font-semibold space-y-1">
-                        <span>Badge Label</span>
-                        <input
-                          value={String(editingSection.content_json?.promo_badge || "First Visit")}
-                          onChange={(e) =>
-                            setEditingSection({
-                              ...editingSection,
-                              content_json: {
-                                ...editingSection.content_json,
-                                promo_badge: e.target.value,
-                              },
-                            })
-                          }
-                          className="w-full px-3 py-2 rounded-xl border border-[#E5E8EC] bg-white text-sm"
-                        />
-                      </label>
-                      <label className="text-xs font-semibold space-y-1">
-                        <span>Card Link</span>
-                        <input
-                          value={String(editingSection.content_json?.promo_href || "/book")}
-                          onChange={(e) =>
-                            setEditingSection({
-                              ...editingSection,
-                              content_json: {
-                                ...editingSection.content_json,
-                                promo_href: e.target.value,
-                              },
-                            })
-                          }
-                          className="w-full px-3 py-2 rounded-xl border border-[#E5E8EC] bg-white text-sm"
-                        />
-                      </label>
-                      <label className="text-xs font-semibold space-y-1 sm:col-span-2">
-                        <span>Card Heading</span>
-                        <input
-                          value={String(
-                            editingSection.content_json?.promo_title ||
-                              "Your first consultation is free of charge"
-                          )}
-                          onChange={(e) =>
-                            setEditingSection({
-                              ...editingSection,
-                              content_json: {
-                                ...editingSection.content_json,
-                                promo_title: e.target.value,
-                              },
-                            })
-                          }
-                          className="w-full px-3 py-2 rounded-xl border border-[#E5E8EC] bg-white text-sm"
-                        />
-                      </label>
-                      <label className="text-xs font-semibold space-y-1 sm:col-span-2">
-                        <span>Card Description</span>
-                        <textarea
-                          rows={2}
-                          value={String(
-                            editingSection.content_json?.promo_description ||
-                              "Book a consultation today. We'd love to give you a reason to smile more ;)"
-                          )}
-                          onChange={(e) =>
-                            setEditingSection({
-                              ...editingSection,
-                              content_json: {
-                                ...editingSection.content_json,
-                                promo_description: e.target.value,
-                              },
-                            })
-                          }
-                          className="w-full px-3 py-2 rounded-xl border border-[#E5E8EC] bg-white text-sm"
-                        />
-                      </label>
-                    </div>
-                  )}
-
                   {editingSection.section_key === "hero" && (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 p-4 rounded-xl bg-[#F5F6F7] border border-[#E5E8EC]">
                       <label className="text-xs font-semibold space-y-1">
-                        <span>Review Rating (e.g. 4.8)</span>
+                        <span>Review Rating (e.g. 5.0)</span>
                         <input
-                          value={String(editingSection.content_json?.review_rating || "4.8")}
+                          placeholder="5.0"
+                          value={String(editingSection.content_json?.review_rating ?? "")}
                           onChange={(e) =>
                             setEditingSection({
                               ...editingSection,
@@ -2361,9 +2283,8 @@ export function AdminDashboardClient({
                       <label className="text-xs font-semibold space-y-1">
                         <span>Review Count Label</span>
                         <input
-                          value={String(
-                            editingSection.content_json?.review_count || "168 Reviews on Google"
-                          )}
+                          placeholder="Reviews on Google"
+                          value={String(editingSection.content_json?.review_count ?? "")}
                           onChange={(e) =>
                             setEditingSection({
                               ...editingSection,
@@ -2678,11 +2599,15 @@ export function AdminDashboardClient({
                         value={editingGallery.before_image_url}
                         publicId={editingGallery.before_image_public_id}
                         onChange={(url, public_id) =>
-                          setEditingGallery({
-                            ...editingGallery,
-                            before_image_url: url,
-                            before_image_public_id: public_id,
-                          })
+                          setEditingGallery((prev) =>
+                            prev
+                              ? {
+                                  ...prev,
+                                  before_image_url: url,
+                                  before_image_public_id: public_id,
+                                }
+                              : prev
+                          )
                         }
                       />
                       <CloudinaryUploadField
@@ -2691,11 +2616,15 @@ export function AdminDashboardClient({
                         value={editingGallery.after_image_url}
                         publicId={editingGallery.after_image_public_id}
                         onChange={(url, public_id) =>
-                          setEditingGallery({
-                            ...editingGallery,
-                            after_image_url: url,
-                            after_image_public_id: public_id,
-                          })
+                          setEditingGallery((prev) =>
+                            prev
+                              ? {
+                                  ...prev,
+                                  after_image_url: url,
+                                  after_image_public_id: public_id,
+                                }
+                              : prev
+                          )
                         }
                       />
                     </div>
@@ -2708,11 +2637,15 @@ export function AdminDashboardClient({
                       value={editingGallery.media_url}
                       publicId={editingGallery.media_public_id}
                       onChange={(url, public_id) =>
-                        setEditingGallery({
-                          ...editingGallery,
-                          media_url: url,
-                          media_public_id: public_id,
-                        })
+                        setEditingGallery((prev) =>
+                          prev
+                            ? {
+                                ...prev,
+                                media_url: url,
+                                media_public_id: public_id,
+                              }
+                            : prev
+                        )
                       }
                     />
                   )}
