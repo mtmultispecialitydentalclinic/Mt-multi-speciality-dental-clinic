@@ -90,8 +90,8 @@ export function HomepageRenderer({
               : heroJson.overlay_strength === "light"
               ? "from-[#111814]/55 via-[#111814]/20 to-transparent"
               : "from-[#111814]/75 via-[#111814]/38 to-transparent";
-          const rating = heroJson.review_rating || "4.8";
-          const reviewCount = heroJson.review_count || section.trust_text || "168 Reviews on Google";
+          const rating = heroJson.review_rating || "5.0";
+          const reviewCount = heroJson.review_count || section.trust_text || "Reviews on Google";
           const showStars = heroJson.show_stars !== false;
 
           return (
@@ -196,7 +196,7 @@ export function HomepageRenderer({
                       transition={{ duration: 0.6, delay: 0.26, ease: DENTIX_EASE }}
                     >
                       <GoogleReviewBadge
-                        doctors={doctors}
+                        testimonials={testimonials}
                         rating={rating}
                         reviewCount={reviewCount}
                         showStars={showStars}
@@ -380,6 +380,15 @@ export function HomepageRenderer({
 
         /* 3. EXPERT DENTAL TREATMENTS (Sticky Left Header + Sticky-Stacking Horizontal Cards on Right) */
         if (section.section_key === "treatments") {
+          const heroSec = visibleSections.find((s) => s.section_key === "hero");
+          const heroJson = (heroSec?.content_json || {}) as {
+            review_rating?: string;
+            review_count?: string;
+            show_stars?: boolean;
+          };
+          const trRating = heroJson.review_rating || "5.0";
+          const trCount = heroJson.review_count || heroSec?.trust_text || "Reviews on Google";
+          const trShowStars = heroJson.show_stars !== false;
           return (
             <section
               key={section.id}
@@ -389,12 +398,14 @@ export function HomepageRenderer({
                 {/* Sticky Left Column (~30%, Centered on mobile, Left-aligned on desktop) */}
                 <div className="lg:col-span-4 lg:sticky lg:top-28 space-y-4 sm:space-y-5 flex flex-col items-center text-center lg:items-start lg:text-left">
                   <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#111111]">
-                    <div className="flex items-center gap-0.5">
-                      {Array.from({ length: 5 }).map((_, i) => (
-                        <Star key={i} className="w-3.5 h-3.5 fill-[#5b7a12] text-[#5b7a12]" />
-                      ))}
-                    </div>
-                    <span>4.8 (68 Reviews)</span>
+                    {trShowStars && (
+                      <div className="flex items-center gap-0.5">
+                        {Array.from({ length: 5 }).map((_, i) => (
+                          <Star key={i} className="w-3.5 h-3.5 fill-[#5b7a12] text-[#5b7a12]" />
+                        ))}
+                      </div>
+                    )}
+                    <span>{trRating} ({trCount})</span>
                   </div>
 
                   <h2 className="text-3xl sm:text-4xl lg:text-[46px] font-semibold tracking-[-0.03em] leading-[1.08] text-[#111111]">
@@ -825,9 +836,10 @@ export function HomepageRenderer({
           );
         }
 
-        /* 7. PATIENT REVIEWS */
+        /* 7. PATIENT REVIEWS (Show up to 3 on Homepage) */
         if (section.section_key === "testimonials") {
-          if (testimonials.length === 0) return null;
+          const homeReviews = testimonials.slice(0, 3);
+          if (homeReviews.length === 0) return null;
           return (
             <section
               key={section.id}
@@ -839,7 +851,7 @@ export function HomepageRenderer({
 
               {/* Mobile Horizontal Swipeable Testimonials */}
               <MobileCarousel>
-                {testimonials.map((t) => (
+                {homeReviews.map((t) => (
                   <div
                     key={t.id}
                     className="rounded-[20px] bg-[#f5f5f5] p-6 flex flex-col justify-between gap-4 h-full"
@@ -855,7 +867,7 @@ export function HomepageRenderer({
 
               {/* Desktop 3-Column Testimonials */}
               <div className="hidden md:grid md:grid-cols-3 gap-5">
-                {testimonials.map((t) => (
+                {homeReviews.map((t) => (
                   <div
                     key={t.id}
                     className="rounded-[20px] bg-[#f5f5f5] p-6 flex flex-col justify-between gap-4"
@@ -881,6 +893,7 @@ export function HomepageRenderer({
               ctaSection={section}
               heroSection={heroSec}
               settings={settings}
+              testimonials={testimonials}
             />
           );
         }

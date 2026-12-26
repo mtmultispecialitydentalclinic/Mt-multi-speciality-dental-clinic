@@ -13,6 +13,64 @@ interface CloudinaryUploadFieldProps {
   onChange: (url: string | null, publicId: string | null) => void;
 }
 
+const ONE_MB = 1024 * 1024;
+
+async function compressImageIfNeeded(file: File): Promise<File> {
+  if (file.size <= ONE_MB || file.type === "image/svg+xml" || !file.type.startsWith("image/")) {
+    return file;
+  }
+
+  return new Promise<File>((resolve) => {
+    const objectUrl = URL.createObjectURL(file);
+    const img = new Image();
+
+    img.onload = async () => {
+      URL.revokeObjectURL(objectUrl);
+      const maxDim = 1920;
+      let { width, height } = img;
+      if (width > maxDim || height > maxDim) {
+        const ratio = Math.min(maxDim / width, maxDim / height);
+        width = Math.round(width * ratio);
+        height = Math.round(height * ratio);
+      }
+
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return resolve(file);
+      ctx.drawImage(img, 0, 0, width, height);
+
+      const outputMime = file.type === "image/png" ? "image/webp" : "image/jpeg";
+      const ext = outputMime === "image/webp" ? "webp" : "jpg";
+      const baseName = file.name.replace(/\.[^.]+$/, "");
+
+      let quality = 0.88;
+      let blob: Blob | null = null;
+      while (quality >= 0.55) {
+        blob = await new Promise<Blob | null>((res) =>
+          canvas.toBlob((b) => res(b), outputMime, quality)
+        );
+        if (!blob || blob.size <= ONE_MB) break;
+        quality -= 0.1;
+      }
+
+      if (blob && blob.size < file.size) {
+        resolve(new File([blob], `${baseName}.${ext}`, { type: outputMime }));
+      } else {
+        resolve(file);
+      }
+    };
+
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      resolve(file);
+    };
+
+    img.src = objectUrl;
+  });
+}
+
 export function CloudinaryUploadField({
   label,
   folder,
@@ -26,23 +84,27 @@ export function CloudinaryUploadField({
   const [error, setError] = useState<string | null>(null);
 
   async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const rawFile = e.target.files?.[0];
+    e.target.value = "";
+    if (!rawFile) return;
     setError(null);
     setUploading(true);
 
     try {
-      // Delete previous asset if replacing
+      // Fire-and-forget previous asset deletion so upload starts immediately
       if (publicId) {
-        await fetch("/api/cloudinary/delete", {
+        fetch("/api/cloudinary/delete", {
           method: "DELETE",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ public_id: publicId, resource_type: resourceType }),
         }).catch(() => {});
       }
 
+      const fileToUpload =
+        resourceType === "image" ? await compressImageIfNeeded(rawFile) : rawFile;
+
       const formData = new FormData();
-      formData.append("file", file);
+      formData.append("file", fileToUpload);
       formData.append("folder", folder);
 
       const res = await fetch("/api/cloudinary/upload", {

@@ -65,7 +65,7 @@ export default function AdminLoginPage() {
     <div className="min-h-screen bg-[#F5F6F7] flex flex-col items-center justify-center px-4 py-12">
       <div className="w-full max-w-md rounded-3xl bg-white border border-[#E5E8EC] p-8 sm:p-10 shadow-[0_20px_50px_rgba(20,23,26,0.06)] space-y-6">
         <div className="text-center space-y-3">
-          <div className="w-16 h-16 rounded-2xl overflow-hidden bg-white mx-auto border border-[#E5E8EC] p-1">
+          <div className="w-16 h-16 rounded-2xl overflow-hidden bg-[#0e3e0e] mx-auto border border-[#d1d5db] p-1">
             <img
               src="/images/mt-logo.png"
               alt="MT Multi Speciality Dental Clinic"

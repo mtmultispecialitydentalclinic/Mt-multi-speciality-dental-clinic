@@ -65,14 +65,14 @@ const DEFAULT_SECTIONS: HomepageSection[] = [
     cta_primary_href: "/book",
     cta_secondary_label: null,
     cta_secondary_href: null,
-    trust_text: "168 Reviews on Google",
+    trust_text: "Reviews on Google",
     show_trust_indicator: true,
     show_primary_cta: true,
     show_secondary_cta: false,
     background_style: "white",
     content_json: {
-      review_rating: "4.8",
-      review_count: "168 Reviews on Google",
+      review_rating: "5.0",
+      review_count: "Reviews on Google",
       show_stars: true,
       overlay_strength: "medium",
       focal_position: "object-right",
@@ -328,6 +328,7 @@ async function fetchPublicSiteDataCached() {
         .from("testimonials")
         .select("*")
         .eq("is_visible", true)
+        .order("is_featured", { ascending: false })
         .order("display_order", { ascending: true }),
       supabase
         .from("gallery_items")
